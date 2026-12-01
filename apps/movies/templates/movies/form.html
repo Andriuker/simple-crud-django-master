@@ -1,0 +1,28 @@
+{% extends 'movies/fragments/base.html' %}
+{% block main-content %}
+    <div class="row">
+        <div class="col s12 m10 offset-m1 l8 offset-l2">
+            <div class="card z-depth-1">
+                <div class="card-content" style="padding: 24px 28px;">
+                    <div style="border-bottom: 2px solid #e0f2f1; padding-bottom: 12px; margin-bottom: 18px;">
+                        <h5 style="font-weight: 700; color: #006064; margin: 0 0 4px 0;">
+                            <i class="material-icons left" style="color: #00838f;">
+                                {% if is_edit %}build{% else %}add_to_queue{% endif %}
+                            </i>
+                            {{ form_title|default:"Formulario de Dispensador en Comodato" }}
+                        </h5>
+                        <p class="grey-text text-darken-1" style="margin: 0; font-size: 0.88rem;">
+                            {{ form_subtitle|default:"Complete la información técnica para sincronizar con el inventario central y la App Móvil." }}
+                        </p>
+                    </div>
+
+                    {% include 'movies/fragments/forms.html' %}
+                </div>
+                <div class="card-action teal lighten-5" style="padding: 10px 28px; font-size: 0.8rem; color: #006064;">
+                    <i class="material-icons tiny">info_outline</i>
+                    Al guardar el registro, el sistema calcula automáticamente la fecha del próximo recambio según la categoría de filtro y actualiza el código QR del equipo.
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

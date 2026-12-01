@@ -1,0 +1,137 @@
+{% extends 'movies/fragments/base.html' %}
+{% block main-content %}
+    <!-- Tarjetas de Resumen Operativo (KPIs del Panel Central) -->
+    <div class="row" style="margin-bottom: 6px;">
+        <div class="col s12 m6 l3">
+            <div class="kpi-card" style="background: linear-gradient(135deg, #006064, #00838f);">
+                <div class="kpi-title">Total en Comodato</div>
+                <div class="kpi-value">{{ total_count }}</div>
+                <div class="kpi-sub"><i class="material-icons tiny">kitchen</i> Dispensadores registrados</div>
+            </div>
+        </div>
+        <div class="col s12 m6 l3">
+            <div class="kpi-card" style="background: linear-gradient(135deg, #00796b, #26a69a);">
+                <div class="kpi-title">Filtros Vigentes</div>
+                <div class="kpi-value">{{ vigentes_count }}</div>
+                <div class="kpi-sub"><i class="material-icons tiny">verified_user</i> Operando dentro de norma</div>
+            </div>
+        </div>
+        <div class="col s12 m6 l3">
+            <div class="kpi-card" style="background: linear-gradient(135deg, #ef6c00, #ffa000);">
+                <div class="kpi-title">Próximo Recambio</div>
+                <div class="kpi-value">{{ proximos_count }}</div>
+                <div class="kpi-sub"><i class="material-icons tiny">warning</i> Mantención preventiva (≤35d)</div>
+            </div>
+        </div>
+        <div class="col s12 m6 l3">
+            <div class="kpi-card" style="background: linear-gradient(135deg, #c62828, #e53935);">
+                <div class="kpi-title">Vencidos / Urgencias</div>
+                <div class="kpi-value">{{ vencidos_count }}</div>
+                <div class="kpi-sub"><i class="material-icons tiny">error</i> Requieren OT inmediata</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Búsqueda, Filtros y Creación -->
+    <div class="row" style="margin-bottom: 12px; align-items: center;">
+        <div class="col s12 m8">
+            <form method="get" action="{% url 'movies:home' %}" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 220px;">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Buscar por serie QR, cliente, modelo o ubicación..."
+                           style="background: #fff; border: 1px solid #b0bec5; border-radius: 4px; padding: 0 12px; height: 2.5rem; margin: 0; box-sizing: border-box;">
+                </div>
+                <button type="submit" class="btn waves-effect waves-light cyan darken-3" style="height: 2.5rem; line-height: 2.5rem;">
+                    <i class="material-icons left">search</i>Filtrar
+                </button>
+                {% if query or status_filter %}
+                    <a href="{% url 'movies:home' %}" class="btn-flat waves-effect" style="font-size: 0.82rem;">Limpiar</a>
+                {% endif %}
+            </form>
+        </div>
+        <div class="col s12 m4 right-align">
+            <a class="waves-effect waves-light btn cyan darken-3" href="{% url 'movies:movies-create' %}">
+                <i class="material-icons left">add</i>Agregar Dispensador
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabla Principal del CRUD con Dispensadores Registrados -->
+    <div class="row">
+        <div class="col s12">
+            {% if not movies %}
+                <div class="card-panel red darken-1">
+                    <span class="white-text">No hay dispensadores registrados para los criterios seleccionados.</span>
+                </div>
+            {% else %}
+                <div class="table-card">
+                    <table class="striped highlight responsive-table">
+                        <thead>
+                        <tr style="border-bottom: 2px solid #b2ebf2; color: #006064;">
+                            <th width="8%">Equipo</th>
+                            <th width="20%">Serie QR y Modelo</th>
+                            <th width="23%">Cliente (Comodato) y Ubicación</th>
+                            <th width="18%">Filtro Instalado</th>
+                            <th width="16%">Estado Vida Útil</th>
+                            <th class="center-align" width="15%">Acciones CRUD</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for movie in movies %}
+                            <tr>
+                                <td>
+                                    {% if movie.image %}
+                                        <img src="{{ movie.image.url }}" alt="{{ movie.name }}" class="equip-thumb">
+                                    {% else %}
+                                        <div class="equip-thumb valign-wrapper center-align" style="background: #e0f7fa; justify-content: center;">
+                                            <i class="material-icons cyan-text text-darken-3">kitchen</i>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="chip cyan lighten-5 cyan-text text-darken-4" style="font-weight: 700; font-size: 0.75rem; height: 22px; line-height: 22px; margin-bottom: 3px;">
+                                        {{ movie.serial_code }}
+                                    </span>
+                                    <div style="font-weight: 600; color: #263238; font-size: 0.92rem;">{{ movie.name }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600; color: #006064; font-size: 0.9rem;">{{ movie.client_name }}</div>
+                                    <div class="grey-text text-darken-2" style="font-size: 0.8rem;">
+                                        <i class="material-icons tiny">place</i> {{ movie.location }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 500; font-size: 0.88rem;">{{ movie.category.name }}</div>
+                                    <div class="grey-text text-darken-1" style="font-size: 0.78rem;">
+                                        Instalado: {{ movie.release_date|date:"d/m/Y" }}<br>
+                                        Recambio: <b>{{ movie.next_maintenance_date|date:"d/m/Y" }}</b>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-chip {{ movie.filter_health.badge_color }}">
+                                        <i class="material-icons">{{ movie.filter_health.icon }}</i>
+                                        {{ movie.filter_health.label }}
+                                    </span>
+                                    <div class="{{ movie.filter_health.text_color }}" style="font-size: 0.76rem; font-weight: 600; margin-top: 3px;">
+                                        {{ movie.filter_health.summary }}
+                                    </div>
+                                </td>
+                                <td class="center-align" style="white-space: nowrap;">
+                                    <a class="btn-floating btn-small waves-effect waves-light teal darken-1"
+                                       title="Ver Hoja de Vida y Código QR"
+                                       href="{{ movie.get_detail_url }}"><i class="material-icons">visibility</i></a>
+                                    <a class="btn-floating btn-small waves-effect waves-light cyan darken-3"
+                                       title="Editar Dispensador"
+                                       href="{{ movie.get_edit_url }}"><i class="material-icons">edit</i></a>
+                                    <a class="btn-floating btn-small waves-effect waves-light red darken-1"
+                                       title="Eliminar / Dar de Baja"
+                                       href="{{ movie.get_delete_url }}"><i class="material-icons">delete</i></a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'movies/fragments/base.html' %}
+{% block main-content %}
+    <!-- Bloque de Confirmación Segura de Eliminación (POST) -->
+    <div id="delete-confirm-banner" class="row" style="{% if not confirm_delete %}display: none;{% endif %} margin-bottom: 16px;">
+        <div class="col s12 m10 offset-m1">
+            <div class="card-panel red lighten-5" style="border-left: 6px solid #c62828; padding: 18px 24px; border-radius: 6px;">
+                <div class="row" style="margin-bottom: 0; display: flex; align-items: center; flex-wrap: wrap;">
+                    <div class="col s12 m8">
+                        <h6 style="font-weight: 700; color: #b71c1c; margin: 0 0 6px 0; display: flex; align-items: center;">
+                            <i class="material-icons" style="margin-right: 8px;">warning</i>
+                            Confirmación de Eliminación / Baja de Equipo en Comodato
+                        </h6>
+                        <p style="margin: 0; color: #37474f; font-size: 0.9rem;">
+                            ¿Está seguro de que desea eliminar definitivamente el dispensador <b>{{ movie.name }}</b>
+                            (Serie QR: <b>{{ movie.serial_code }}</b>) asignado a <b>{{ movie.client_name }}</b>?
+                            Esta acción dará de baja la hoja de vida del equipo en el inventario central.
+                        </p>
+                    </div>
+                    <div class="col s12 m4 right-align" style="margin-top: 8px;">
+                        <form method="post" action="{{ movie.get_delete_url }}" style="display: inline;">
+                            {% csrf_token %}
+                            <a href="{{ movie.get_detail_url }}" class="btn-flat waves-effect grey-text text-darken-3">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn waves-effect waves-light red darken-2">
+                                <i class="material-icons left">delete_forever</i>Confirmar Baja
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ficha Técnica: Hoja de Vida del Dispensador de Agua -->
+    <div class="row">
+        <div class="col s12 m10 offset-m1">
+            <div class="card z-depth-2">
+                <div class="card-content" style="padding: 24px 28px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border-bottom: 2px solid #e0f2f1; padding-bottom: 14px; margin-bottom: 20px;">
+                        <div>
+                            <span class="chip cyan darken-3 white-text" style="font-weight: 700; margin-bottom: 6px;">
+                                <i class="material-icons left" style="margin-right: 4px;">crop_free</i>{{ movie.serial_code }}
+                            </span>
+                            <h5 style="font-weight: 700; color: #006064; margin: 0;">
+                                Hoja de Vida del Equipo: {{ movie.name }}
+                            </h5>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="status-chip {{ movie.filter_health.badge_color }}" style="font-size: 0.9rem; padding: 6px 14px;">
+                                <i class="material-icons">{{ movie.filter_health.icon }}</i>
+                                {{ movie.filter_health.label }} ({{ movie.filter_health.summary }})
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="row" style="margin-bottom: 0;">
+                        <!-- Columna Izquierda: Fotografía en Terreno + Etiqueta QR Móvil -->
+                        <div class="col s12 m5">
+                            <div style="border-radius: 8px; overflow: hidden; border: 1px solid #cfd8dc; margin-bottom: 16px;">
+                                {% if movie.image %}
+                                    <img src="{{ movie.image.url }}" alt="{{ movie.name }}" style="width: 100%; height: 250px; object-fit: cover; display: block;">
+                                {% else %}
+                                    <div class="valign-wrapper center-align" style="height: 250px; background: #e0f7fa; justify-content: center;">
+                                        <i class="material-icons large cyan-text text-darken-3">kitchen</i>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Etiqueta Código QR para Escaneo desde App Móvil en Terreno -->
+                            <div class="qr-box">
+                                <div style="font-size: 0.78rem; font-weight: 700; color: #006064; text-transform: uppercase; margin-bottom: 6px;">
+                                    <i class="material-icons tiny">smartphone</i> Trazabilidad App Móvil (Código QR)
+                                </div>
+                                <svg width="110" height="110" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" style="background: #fff; padding: 6px; border: 1px solid #b0bec5; border-radius: 4px;">
+                                    <rect x="8" y="8" width="28" height="28" fill="none" stroke="#263238" stroke-width="5"/>
+                                    <rect x="16" y="16" width="12" height="12" fill="#263238"/>
+                                    <rect x="74" y="8" width="28" height="28" fill="none" stroke="#263238" stroke-width="5"/>
+                                    <rect x="82" y="16" width="12" height="12" fill="#263238"/>
+                                    <rect x="8" y="74" width="28" height="28" fill="none" stroke="#263238" stroke-width="5"/>
+                                    <rect x="16" y="82" width="12" height="12" fill="#263238"/>
+                                    <rect x="44" y="10" width="6" height="6" fill="#263238"/>
+                                    <rect x="56" y="10" width="6" height="12" fill="#263238"/>
+                                    <rect x="44" y="24" width="12" height="6" fill="#263238"/>
+                                    <rect x="10" y="44" width="12" height="6" fill="#263238"/>
+                                    <rect x="28" y="44" width="6" height="12" fill="#263238"/>
+                                    <rect x="44" y="44" width="22" height="22" fill="none" stroke="#00838f" stroke-width="4"/>
+                                    <rect x="51" y="51" width="8" height="8" fill="#00838f"/>
+                                    <rect x="74" y="44" width="6" height="12" fill="#263238"/>
+                                    <rect x="86" y="50" width="14" height="6" fill="#263238"/>
+                                    <rect x="44" y="74" width="12" height="6" fill="#263238"/>
+                                    <rect x="62" y="74" width="6" height="18" fill="#263238"/>
+                                    <rect x="74" y="74" width="12" height="12" fill="#263238"/>
+                                    <rect x="92" y="74" width="8" height="26" fill="#263238"/>
+                                    <rect x="44" y="88" width="12" height="12" fill="#263238"/>
+                                    <rect x="74" y="92" width="12" height="8" fill="#263238"/>
+                                </svg>
+                                <div style="font-size: 0.72rem; color: #455a64; margin-top: 6px; word-break: break-all; font-family: monospace;">
+                                    {{ movie.qr_payload }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Especificaciones de Comodato, Filtro y Mantención -->
+                        <div class="col s12 m7">
+                            <table class="bordered" style="margin-bottom: 16px;">
+                                <tbody>
+                                <tr>
+                                    <td width="40%" style="font-weight: 600; color: #006064; padding: 9px 8px;">
+                                        <i class="material-icons tiny">business</i> Cliente / Comodato:
+                                    </td>
+                                    <td style="padding: 9px 8px; font-weight: 600;">{{ movie.client_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #006064; padding: 9px 8px;">
+                                        <i class="material-icons tiny">place</i> Ubicación en Terreno:
+                                    </td>
+                                    <td style="padding: 9px 8px;">{{ movie.location }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #006064; padding: 9px 8px;">
+                                        <i class="material-icons tiny">filter_list</i> Categoría de Filtro:
+                                    </td>
+                                    <td style="padding: 9px 8px;">
+                                        <b>{{ movie.category.name }}</b><br>
+                                        <span class="grey-text text-darken-1" style="font-size: 0.82rem;">
+                                            {{ movie.category.filtration_stage }} · Vida útil: {{ movie.category.minimum_age }} meses
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #006064; padding: 9px 8px;">
+                                        <i class="material-icons tiny">event_available</i> Último Cambio de Filtro:
+                                    </td>
+                                    <td style="padding: 9px 8px;">{{ movie.release_date|date:"d \d\e F \d\e Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #006064; padding: 9px 8px;">
+                                        <i class="material-icons tiny">event_repeat</i> Próxima Mantención:
+                                    </td>
+                                    <td style="padding: 9px 8px;">
+                                        <strong class="{{ movie.filter_health.text_color }}">
+                                            {{ movie.next_maintenance_date|date:"d \d\e F \d\e Y" }}
+                                        </strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #006064; padding: 9px 8px;">
+                                        <i class="material-icons tiny">settings_input_component</i> Estado Operativo:
+                                    </td>
+                                    <td style="padding: 9px 8px;">{{ movie.get_operational_status_display }}</td>
+                                </tr>
+                                </tbody>
+                            </table>
+
+                            <div style="background: #f5f9fa; border-left: 4px solid #00838f; padding: 12px 16px; border-radius: 4px; margin-bottom: 12px;">
+                                <div style="font-weight: 700; color: #006064; font-size: 0.85rem; margin-bottom: 4px;">
+                                    <i class="material-icons tiny">assignment</i> Historial Técnico y Factibilidad en Terreno:
+                                </div>
+                                <p style="margin: 0; font-size: 0.9rem; color: #37474f;">
+                                    {{ movie.description }}
+                                </p>
+                            </div>
+
+                            <div class="grey-text" style="font-size: 0.78rem; display: flex; justify-content: space-between;">
+                                <span><b>Registro inicial:</b> {{ movie.created|date:"d/m/Y H:i" }}</span>
+                                <span><b>Última sincronización:</b> {{ movie.updated|date:"d/m/Y H:i" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-action grey lighten-4" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <a href="{% url 'movies:home' %}" class="btn-flat waves-effect grey-text text-darken-3">
+                        <i class="material-icons left">arrow_back</i>Volver al Listado
+                    </a>
+                    <div>
+                        <a href="{{ movie.get_edit_url }}" class="btn waves-effect waves-light cyan darken-3" style="margin-right: 8px;">
+                            <i class="material-icons left">edit</i>Editar Hoja de Vida
+                        </a>
+                        <a href="{{ movie.get_detail_url }}?confirmar_eliminar=1"
+                           onclick="document.getElementById('delete-confirm-banner').style.display='block'; window.scrollTo(0,0); return false;"
+                           class="btn waves-effect waves-light red darken-1">
+                            <i class="material-icons left">delete</i>Eliminar Equipo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

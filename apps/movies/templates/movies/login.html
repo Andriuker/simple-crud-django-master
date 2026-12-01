@@ -1,0 +1,45 @@
+{% extends 'movies/fragments/base.html' %}
+{% block main-content %}
+    <div class="row" style="margin-top: 15px;">
+        <div class="col s12 m8 offset-m2 l6 offset-l3">
+            <div class="card z-depth-2">
+                <div class="card-content" style="padding: 28px 32px 20px 32px;">
+                    <div class="center-align" style="margin-bottom: 18px;">
+                        <!-- Ilustración vectorial local del sistema de purificación hídrica -->
+                        <svg width="92" height="92" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="46" fill="#e0f7fa" stroke="#00838f" stroke-width="3"/>
+                            <path d="M50 18 C50 18 26 48 26 65 C26 78.2 36.8 86 50 86 C63.2 86 74 78.2 74 65 C74 48 50 18 50 18 Z" fill="#0097a7"/>
+                            <path d="M50 30 C50 30 35 52 35 64 C35 72.5 41.7 78 50 78" fill="none" stroke="#b2ebf2" stroke-width="4" stroke-linecap="round"/>
+                            <rect x="42" y="54" width="16" height="16" rx="2" fill="#ffffff" opacity="0.9"/>
+                            <path d="M46 62 L49 65 L55 59" fill="none" stroke="#006064" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                        <h5 style="font-weight: 700; color: #006064; margin: 10px 0 4px 0;">
+                            Panel Central de Operaciones
+                        </h5>
+                        <p class="grey-text text-darken-1" style="font-size: 0.9rem;">
+                            Gestión de Dispensadores en Comodato, Control de Filtros y Sincronización QR
+                        </p>
+                    </div>
+
+                    {% if message %}
+                        <div class="card-panel red darken-1" style="padding: 10px 14px; border-radius: 6px;">
+                            <span class="white-text" style="display: flex; align-items: center; font-size: 0.9rem;">
+                                <i class="material-icons" style="margin-right: 8px;">error_outline</i>
+                                {{ message }}
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    {% include 'movies/fragments/forms.html' %}
+                </div>
+
+                <div class="card-action grey lighten-4" style="padding: 12px 24px; font-size: 0.8rem; color: #546e7a;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span><i class="material-icons tiny">verified_user</i> Acceso restringido (@login_required)</span>
+                        <span>Credenciales demo: <b>admin</b> / <b>admin1234</b></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

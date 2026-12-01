@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>AquaPurify Ops · Gestión de Dispensadores y Filtros</title>
+    <!--Import Google Icon Font-->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Compiled and minified CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.100.2/css/materialize.min.css">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+
+    <style>
+        body {
+            background-color: #f4f7f9;
+            color: #263238;
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        main {
+            flex: 1 0 auto;
+        }
+        .errorlist {
+            color: #d32f2f !important;
+            font-weight: 500;
+            margin: 4px 0 8px 0;
+        }
+        .navbar-corporate {
+            background: linear-gradient(135deg, #006064 0%, #00838f 60%, #0097a7 100%);
+            box-shadow: 0 2px 10px rgba(0, 96, 100, 0.25);
+        }
+        .navbar-corporate .nav-wrapper {
+            width: 92%;
+            max-width: 1280px;
+        }
+        .brand-logo {
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            display: inline-flex !important;
+            align-items: center;
+            font-size: 1.35rem !important;
+            position: relative !important;
+            float: left;
+        }
+        .brand-logo i {
+            margin-right: 8px !important;
+            font-size: 1.8rem !important;
+        }
+        nav ul a {
+            padding: 0 12px;
+            font-size: 0.92rem;
+        }
+        nav ul a i.left {
+            margin-right: 6px;
+        }
+        .kpi-card {
+            border-radius: 8px;
+            padding: 16px 20px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        .kpi-card .kpi-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            opacity: 0.9;
+        }
+        .kpi-card .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+        .kpi-card .kpi-sub {
+            font-size: 0.8rem;
+            opacity: 0.88;
+        }
+        .card {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.4;
+        }
+        .status-chip i {
+            font-size: 1rem;
+            margin-right: 5px;
+        }
+        .table-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 18px 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .equip-thumb {
+            width: 58px;
+            height: 58px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 2px solid #e0f2f1;
+        }
+        .field-label-fixed {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #006064;
+            display: block;
+            margin-bottom: 6px;
+        }
+        select.browser-default {
+            border: 1px solid #b0bec5;
+            border-radius: 4px;
+            background-color: #fafafa;
+            height: 2.8rem;
+        }
+        .qr-box {
+            border: 2px dashed #00838f;
+            border-radius: 8px;
+            padding: 14px;
+            background: #f9fdfd;
+            text-align: center;
+        }
+        footer.page-footer {
+            background-color: #263238;
+            padding-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar-corporate" role="navigation">
+    <div class="nav-wrapper container">
+        <a id="logo-container" href="{% url 'movies:home' %}" class="brand-logo">
+            <i class="material-icons">opacity</i>AquaPurify Ops
+        </a>
+        {% if request.user.is_authenticated %}
+            <ul class="right hide-on-med-and-down">
+                <li>
+                    <a href="{% url 'movies:home' %}">
+                        <i class="material-icons left">kitchen</i>Dispensadores (CRUD)
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'movies:category-list' %}">
+                        <i class="material-icons left">filter_list</i>Categorías de Filtros
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'movies:movies-create' %}">
+                        <i class="material-icons left">add_circle_outline</i>Nuevo Equipo
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'movies:api-dispensers' %}" target="_blank" title="Paquete JSON para App Móvil">
+                        <i class="material-icons left">sync</i>API Móvil
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'movies:log-out' %}" class="amber-text text-lighten-3">
+                        <i class="material-icons left">exit_to_app</i>Salir ({{ request.user.username }})
+                    </a>
+                </li>
+            </ul>
+            <ul id="nav-mobile" class="side-nav">
+                <li><a href="{% url 'movies:home' %}">Dispensadores (CRUD)</a></li>
+                <li><a href="{% url 'movies:category-list' %}">Categorías de Filtros</a></li>
+                <li><a href="{% url 'movies:movies-create' %}">Nuevo Equipo</a></li>
+                <li><a href="{% url 'movies:api-dispensers' %}">API Sincronización Móvil</a></li>
+                <li><a href="{% url 'movies:log-out' %}">Cerrar Sesión</a></li>
+            </ul>
+            <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="material-icons">menu</i></a>
+        {% endif %}
+    </div>
+</nav>
+
+<main>
+    <div class="container">
+        <div class="section">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="card-panel {% if 'warning' in msg.tags %}amber darken-3{% elif 'error' in msg.tags %}red darken-1{% else %}teal darken-1{% endif %} white-text" style="padding: 12px 18px; border-radius: 6px;">
+                        <i class="material-icons left">{% if 'warning' in msg.tags %}delete_sweep{% else %}check_circle{% endif %}</i>
+                        <span>{{ msg }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block main-content %}{% endblock %}
+        </div>
+    </div>
+</main>
+
+<footer class="page-footer">
+    <div class="footer-copyright">
+        <div class="container" style="display: flex; justify-content: space-between; font-size: 0.82rem;">
+            <span><strong>AquaPurify Ops</strong> · Panel Central de Operaciones, Trazabilidad QR y Control de Filtros</span>
+            <span>Arquitectura MVT Django · Integración Cliente-Servidor (APTC106 Semana 6)</span>
+        </div>
+    </div>
+</footer>
+
+<script type="text/javascript" src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+<!-- Compiled and minified JavaScript -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.100.2/js/materialize.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('.button-collapse').sideNav();
+        $('.modal').modal();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% load widget_tweaks %}
+<form enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    <div class="row" style="margin-bottom: 4px;">
+        {% for field in form %}
+            <div class="col s12 {% if form.fields|length > 4 and field.name != 'description' and field.name != 'image' %}m6{% endif %}" style="margin-bottom: 8px;">
+                <label class="field-label-fixed" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+                {% if field.errors %}
+                    {{ field.errors }}
+                {% endif %}
+                {% comment %}
+                     De esta manera podemos hacer formularios reutilizables con widget_tweaks,
+                     estandarizando la presentación para todos los modelos del sistema.
+                {% endcomment %}
+                {% if field|widget_type == 'select' %}
+                    {% render_field field class+="browser-default validate" %}
+                {% elif field|widget_type == 'clearablefileinput' %}
+                    <div style="padding: 8px 12px; background: #f5f9fa; border: 1px dashed #80cbc4; border-radius: 4px;">
+                        {% render_field field class+="validate" %}
+                    </div>
+                {% else %}
+                    {% render_field field class+="validate" style="margin-bottom: 4px; height: 2.5rem;" %}
+                {% endif %}
+                {% if field.help_text %}
+                    <span class="grey-text text-darken-1" style="font-size: 0.78rem;">{{ field.help_text }}</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="row" style="margin-top: 10px; margin-bottom: 0;">
+        <div class="col s12 right-align">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'movies:home' %}" class="btn-flat waves-effect grey-text text-darken-2" style="margin-right: 8px;">
+                    Cancelar
+                </a>
+            {% endif %}
+            <button class="btn waves-effect waves-light cyan darken-3" type="submit" name="action">
+                {{ submit_label|default:"Guardar Registro" }}
+                <i class="material-icons right">{{ submit_icon|default:"send" }}</i>
+            </button>
+        </div>
+    </div>
+</form>

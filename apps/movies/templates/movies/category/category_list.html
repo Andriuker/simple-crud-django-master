@@ -1,0 +1,76 @@
+{% extends 'movies/fragments/base.html' %}
+{% block main-content %}
+    <div class="row" style="margin-bottom: 10px; align-items: center;">
+        <div class="col s12 m8">
+            <h5 style="font-weight: 700; color: #006064; margin-top: 4px; margin-bottom: 4px;">
+                <i class="material-icons left" style="color: #00838f;">filter_list</i>
+                Categorías de Filtros Purificadores y Vida Útil
+            </h5>
+            <p class="grey-text text-darken-1" style="margin: 0; font-size: 0.92rem;">
+                Parámetros sanitarios que alimentan el motor automático de cálculo de recambio preventivo por equipo.
+            </p>
+        </div>
+        <div class="col s12 m4 right-align" style="margin-top: 10px;">
+            <a class="waves-effect waves-light btn cyan darken-3" href="{% url 'movies:category-create' %}">
+                <i class="material-icons left">add</i>Nueva Categoría
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col s12">
+            {% if not categories %}
+                <div class="card-panel red darken-1">
+                    <span class="white-text">No hay categorías de filtros registradas actualmente.</span>
+                </div>
+            {% else %}
+                <div class="table-card">
+                    <table class="striped highlight responsive-table">
+                        <thead>
+                        <tr style="border-bottom: 2px solid #b2ebf2; color: #006064;">
+                            <th width="24%">Categoría / Modelo de Filtro</th>
+                            <th width="22%">Etapa de Filtración</th>
+                            <th width="24%">Especificación y Norma</th>
+                            <th class="center-align" width="12%">Vida Útil</th>
+                            <th class="center-align" width="10%">Equipos</th>
+                            <th class="center-align" width="8%">Actualizado</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for category_item in categories %}
+                            <tr>
+                                <td>
+                                    <strong style="color: #263238;">{{ category_item.name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="grey-text text-darken-2" style="font-size: 0.88rem;">
+                                        {{ category_item.filtration_stage }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.85rem; color: #455a64;">
+                                        {{ category_item.technical_spec }}
+                                    </span>
+                                </td>
+                                <td class="center-align">
+                                    <span class="status-chip cyan darken-3">
+                                        <i class="material-icons">schedule</i>{{ category_item.minimum_age }} meses
+                                    </span>
+                                </td>
+                                <td class="center-align">
+                                    <span class="chip teal lighten-5 teal-text text-darken-4" style="font-weight: 700; margin: 0;">
+                                        {{ category_item.active_dispensers_count }} disp.
+                                    </span>
+                                </td>
+                                <td class="center-align grey-text text-darken-1" style="font-size: 0.82rem;">
+                                    {{ category_item.updated|date:"d/m/Y" }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

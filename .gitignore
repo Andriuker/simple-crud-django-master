@@ -1,0 +1,39 @@
+# Bytecode / cachés
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Distribución / build
+build/
+dist/
+*.egg
+
+# Testing / cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Herramientas
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Variables de entorno y secretos
+.env
+.env.*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
