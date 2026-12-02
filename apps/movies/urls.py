@@ -21,6 +21,10 @@ urlpatterns = [
     url(r'^log-out/$', views.log_out, name='log-out'),
     url(r'^categorias/$', views.category_list, name='category-list'),
     url(r'^categorias/crear/$', views.category_create, name='category-create'),
+    url(r'^ordenes/$', views.workorder_list, name='workorder-list'),
+    url(r'^ordenes/crear/$', views.workorder_create, name='workorder-create'),
+    url(r'^ordenes/(?P<pk>[0-9]+)/finalizar/$', views.workorder_complete, name='workorder-complete'),
     url(r'^api/dispensadores/$', views.api_dispensers_sync, name='api-dispensers'),
+    url(r'^api/ordenes/$', views.api_workorders_sync, name='api-workorders'),
     url(r'^peliculas/', include(movies_patterns)),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

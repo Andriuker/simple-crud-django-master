@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
-from .models import Categories, Movies
+from .models import Categories, Movies, WorkOrder
 
 
 class DispenserCrudTestCase(TestCase):
@@ -106,3 +106,62 @@ class DispenserCrudTestCase(TestCase):
         resp_del_post = self.client.post(reverse('movies:movies-delete', kwargs={'pk': self.dispenser.pk}))
         self.assertEqual(resp_del_post.status_code, 302)
         self.assertEqual(Movies.objects.count(), 1)
+
+    def test_workorder_lifecycle_and_stock_deduction(self):
+        """
+        Verifica la integración de la Propuesta de Mejora (Semana 8 -> Semana 9):
+        - Creación y listado de Órdenes de Trabajo (OT).
+        - Endpoint API JSON /api/ordenes/ para sincronización con la App Móvil.
+        - Cierre seguro por POST con renovación automática de filtro y descuento de bodega.
+        """
+        self.client.login(username='admin', password='admin1234')
+
+        # Dejar dispensador vencido y categoría con stock inicial de 6
+        self.category.stock_quantity = 6
+        self.category.min_stock_threshold = 5
+        self.category.save()
+        self.dispenser.release_date = date.today() - timedelta(days=210)
+        self.dispenser.operational_status = 'URGENCIA_FILTRACION'
+        self.dispenser.save()
+        self.assertEqual(self.dispenser.filter_health['code'], 'VENCIDO')
+
+        # 1. Crear OT mediante formulario web
+        resp_create = self.client.post(reverse('movies:workorder-create'), {
+            'order_code': 'OT-2026-900',
+            'name': 'Urgencia recambio cartucho CTO',
+            'dispenser': self.dispenser.pk,
+            'visit_type': 'URGENCIA',
+            'status': 'EN_RUTA',
+            'assigned_technician': 'Matías Rodríguez',
+            'scheduled_date': date.today().strftime('%Y-%m-%d'),
+            'replace_filter': True,
+            'offline_captured': True,
+            'field_notes': 'Atención prioritaria en subterráneo.',
+        })
+        self.assertEqual(resp_create.status_code, 302)
+        order = WorkOrder.objects.get(order_code='OT-2026-900')
+
+        # 2. Verificar vista de listado de OTs y endpoint API JSON /api/ordenes/
+        resp_list = self.client.get(reverse('movies:workorder-list'))
+        self.assertEqual(resp_list.status_code, 200)
+        self.assertContains(resp_list, 'OT-2026-900')
+
+        resp_api = self.client.get(reverse('movies:api-workorders'))
+        self.assertEqual(resp_api.status_code, 200)
+        data = resp_api.json()
+        self.assertEqual(data['count'], 1)
+        self.assertEqual(data['work_orders'][0]['order_code'], 'OT-2026-900')
+
+        # 3. Finalizar OT por POST -> renueva vigencia, restaura OPERATIVO y descuenta 1 unidad en bodega
+        resp_complete = self.client.post(reverse('movies:workorder-complete', kwargs={'pk': order.pk}))
+        self.assertEqual(resp_complete.status_code, 302)
+
+        order.refresh_from_db()
+        self.dispenser.refresh_from_db()
+        self.category.refresh_from_db()
+
+        self.assertEqual(order.status, 'FINALIZADA')
+        self.assertEqual(self.dispenser.operational_status, 'OPERATIVO')
+        self.assertEqual(self.dispenser.filter_health['code'], 'VIGENTE')
+        self.assertEqual(self.category.stock_quantity, 5)
+        self.assertEqual(self.category.stock_status['code'], 'BAJO')

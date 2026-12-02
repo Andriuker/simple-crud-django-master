@@ -1,6 +1,10 @@
-# AquaPurify Ops · Panel Central de Operaciones y Control de Dispensadores (CRUD Django)
+# AquaPurify Ops · Panel Web Django + Mockup Móvil Navegable (APTC106 Semana 9)
 
-Adaptación del repositorio base `simple-crud-django` a la propuesta tecnológica desarrollada en la **Semana 3** y **Semana 6 (Sumativa 2 - APTC106)**: un sistema web administrativo construido bajo el patrón arquitectónico **MVT (Model-View-Template)** de Django para la gestión de contratos en comodato de dispensadores de agua purificada conectados a la red hídrica, control automático de vencimiento de filtros purificadores y trazabilidad mediante códigos QR para la aplicación móvil de técnicos en terreno.
+Evolución colaborativa del sistema **AquaPurify Ops** (Taller de Desarrollo Web y Móvil · **APTC106 — Semana 9 / Sumativa 3: Propuesta y Visualización al Repositorio**). Integra la plataforma web administrativa en **Django (MVT)** con la propuesta de mejora de **Semana 8** (módulo transaccional de Órdenes de Trabajo y descuento automático de inventario en bodega), endpoints REST JSON para sincronización móvil offline y un **mockup móvil Android interactivo navegable** desplegado públicamente en **GitHub Pages**.
+
+## Enlaces del Despliegue (GitHub)
+- **Repositorio Público en GitHub**: https://github.com/Andriuker/simple-crud-django-master
+- **Mockup Móvil Interactivo (GitHub Pages)**: https://andriuker.github.io/simple-crud-django-master/
 
 ## Integrantes
 - **Matías Rodríguez Chavarría**
@@ -8,49 +12,54 @@ Adaptación del repositorio base `simple-crud-django` a la propuesta tecnológic
 
 ---
 
-## Arquitectura y Patrones de Diseño Implementados
+## Arquitectura y Mejoras Integradas (Semana 3 → Semana 6 → Semana 8 → Semana 9)
 
-1. **Patrón Arquitectónico MVT (Model-View-Template) e Integración Cliente-Servidor**:
-   - **Model (`apps/movies/models.py`)**: Capa de acceso a datos mediante el ORM de Django y reglas de negocio encapsuladas (`next_maintenance_date`, `filter_health`, `qr_payload`).
-   - **View (`apps/movies/views.py`)**: Controladores basados en funciones que gestionan el flujo HTTP, validaciones, indicadores operativos (KPIs) y el endpoint JSON (`/api/dispensadores/`) para sincronización con la App Móvil en terreno.
-   - **Template (`apps/movies/templates/movies/`)**: Capa de presentación construida con Materialize CSS utilizando herencia de plantillas (`fragments/base.html`) e inclusión de fragmentos reutilizables (`fragments/forms.html`).
-2. **Patrones de Diseño de Software**:
-   - **Template Method / Clase Base Abstracta (`BaseName`)**: Modelo abstracto que centraliza atributos comunes (`name`, `created`, `updated`) heredados por `Categories` y `Movies`.
-   - **Active Record / Domain Model**: Métodos de resolución de rutas (`get_edit_url`, `get_delete_url`, `get_detail_url` con `reverse_lazy`) y propiedades de cálculo automático de vigencia sanitaria de filtros.
-   - **Decorator Pattern (`@login_required` y `@admin.register`)**: Restricción transversal de acceso a coordinadores autenticados.
-   - **Factory / Form Builder (`MoviesForm` y `CategoryForm`)**: Generación y validación automática de formularios acoplados al modelo con `django-widget-tweaks`.
+1. **Panel Web Administrativo (Django MVT — `apps/movies/`)**:
+   - **CRUD de Dispensadores en Comodato (`Movies`)**: gestión de contratos, ubicación física, alertas automáticas de vida útil sanitaria de filtros (`VIGENTE`, `PROXIMO`, `VENCIDO`), etiquetas QR (`qr_payload`) y eliminación segura por `POST` con CSRF.
+   - **Catálogo de Filtros y Control de Bodega (`Categories`)**: estandarización de etapas de filtración, vida útil en meses y **semáforo de stock en bodega** (`stock_quantity`, `min_stock_threshold`).
+   - **Módulo de Órdenes de Trabajo (`WorkOrder`) — Integración Semana 8**: despacho de OTs (`URGENCIA`, `MANTENCION`, `FACTIBILIDAD`, `INSTALACION`) y cierre seguro por `POST` que renueva automáticamente la vigencia sanitaria del filtro en el dispensador y descuenta 1 unidad del stock de bodega.
+   - **API REST JSON de Integración Móvil/Web**:
+     - `GET /api/dispensadores/` — Catálogo de equipos, vigencia sanitaria, stock disponible y cargas útiles QR.
+     - `GET /api/ordenes/` — Ruta diaria de Órdenes de Trabajo en formato JSON lista para almacenamiento local offline (SQLite móvil).
+
+2. **Mockup Móvil Navegable Android (`mockup_movil/index.html` → GitHub Pages)**:
+   - Prototipo navegable con **7 vistas estructuradas como Activities Android**: `LoginActivity`, `RouteHomeActivity` (con alerta Push de urgencia y conmutador Online/Offline), `QrScannerActivity` (lector QR simulado), `DispenserDetailActivity`, `ServiceFormActivity` (checklists dinámicos + firma táctil), `OfflineSyncActivity` (cola SQLite + contrato JSON) y `ProfileAlertsActivity` (distribución directa APK fuera de Google Play Store).
 
 ---
 
-## Instrucciones de Despliegue Local Rápido
+## Documentación en `docs/`
+- [INFORME_SEMANA_9.md](docs/INFORME_SEMANA_9.md): Contenido completo del informe Word (≤ 8 páginas, normas APA, alineado al 100% con la rúbrica de Semana 9).
+- [PROPUESTA_INTEGRACION_MOVIL_WEB.md](docs/PROPUESTA_INTEGRACION_MOVIL_WEB.md): Especificación técnica detallada de la integración Móvil/Web, contratos JSON, flujo offline-first y distribución directa APK.
+- [GUIA_DESPLIEGUE_GITHUB_PAGES.md](docs/GUIA_DESPLIEGUE_GITHUB_PAGES.md): Paso a paso para commits, push y publicación en GitHub Pages.
+- [GUIA_DESPLIEGUE_DOKPLOY.md](docs/GUIA_DESPLIEGUE_DOKPLOY.md): Guía opcional para desplegar el backend Django en vivo en servidor **Dokploy** conectado a la rama `main`.
+- [CHECKLIST_RUBRICA_S9.md](docs/CHECKLIST_RUBRICA_S9.md): Lista de verificación punto por punto para asegurar el 100% de la rúbrica.
 
-1. **Activar el entorno virtual preconfigurado** (o crear uno nuevo):
+---
+
+## Instrucciones de Ejecución Local y Pruebas
+
+1. **Activar entorno virtual e instalar dependencias**:
    ```bash
    source .venv/bin/activate
    ```
-   *(Si deseas crear el entorno desde cero: `uv venv .venv && uv pip install --python .venv/bin/python -r requierements.txt`)*
+   *(Desde cero: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`)*
 
-2. **Ejecutar migraciones de base de datos SQLite**:
+2. **Aplicar migraciones y cargar datos semilla (Categorías con stock, Dispensadores, OTs y Usuarios)**:
    ```bash
-   python manage.py makemigrations
    python manage.py migrate
-   ```
-
-3. **Cargar datos semilla de demostración (Categorías de Filtros, Dispensadores, Fotos y Usuarios)**:
-   ```bash
    python manage.py seed_data
    ```
 
-4. **Ejecutar pruebas automatizadas**:
+3. **Ejecutar pruebas automatizadas (4 suites integrales)**:
    ```bash
-   python manage.py test
+   python manage.py test -v 2
    ```
 
-5. **Iniciar el servidor de desarrollo local**:
+4. **Iniciar servidor local**:
    ```bash
    python manage.py runserver
    ```
-   Acceder en el navegador a: `http://127.0.0.1:8000/`
+   Abrir en navegador: `http://127.0.0.1:8000/`
 
 ### Credenciales de Acceso (Coordinadores)
 - **Usuario**: `admin` | **Contraseña**: `admin1234`

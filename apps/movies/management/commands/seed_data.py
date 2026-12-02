@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from PIL import Image, ImageDraw
-from apps.movies.models import Categories, Movies
+from apps.movies.models import Categories, Movies, WorkOrder
 
 
 def generate_dispenser_image(filename, title, serial_code, accent_color):
@@ -73,36 +73,46 @@ class Command(BaseCommand):
             user.is_superuser = is_super
             user.save()
 
-        # 2. Crear Categorías de Filtros Purificadores
+        # 2. Crear Categorías de Filtros Purificadores con Stock de Bodega
         categories_data = [
             {
                 'name': 'Filtro Sedimentos Polipropileno 5μm (PP)',
                 'filtration_stage': 'Etapa 1 · Sedimentos (PP)',
                 'minimum_age': 6,
+                'stock_quantity': 4,
+                'min_stock_threshold': 5,
                 'technical_spec': 'Retención partículas ≥5 micras · Caudal 3.8 L/min · NCh 409/1',
             },
             {
                 'name': 'Filtro Carbón Activado Granular (GAC)',
                 'filtration_stage': 'Etapa 2 · Carbón Granular (GAC)',
                 'minimum_age': 6,
+                'stock_quantity': 14,
+                'min_stock_threshold': 5,
                 'technical_spec': 'Absorción de cloro libre (99%), compuestos orgánicos, olor y sabor',
             },
             {
                 'name': 'Filtro Carbón en Bloque Sinterizado (CTO)',
                 'filtration_stage': 'Etapa 3 · Carbón en Bloque (CTO)',
                 'minimum_age': 6,
+                'stock_quantity': 18,
+                'min_stock_threshold': 6,
                 'technical_spec': 'Malla fina 1 micra · Clarificación profunda y decloración secundaria',
             },
             {
                 'name': 'Membrana Ultrafiltración Capilar (UF 0.01μm)',
                 'filtration_stage': 'Etapa 4 · Ultrafiltración / RO',
                 'minimum_age': 12,
+                'stock_quantity': 9,
+                'min_stock_threshold': 4,
                 'technical_spec': 'Barrera bacteriológica 0.01 micras · Conserva minerales esenciales',
             },
             {
                 'name': 'Lámpara Germicida Ultravioleta (UV-C 11W)',
                 'filtration_stage': 'Etapa 5 · Esterilización UV',
                 'minimum_age': 12,
+                'stock_quantity': 3,
+                'min_stock_threshold': 4,
                 'technical_spec': 'Esterilización 254nm · Inactivación 99.99% microorganismos patógenos',
             },
         ]
@@ -114,6 +124,8 @@ class Command(BaseCommand):
                 defaults={
                     'filtration_stage': cdata['filtration_stage'],
                     'minimum_age': cdata['minimum_age'],
+                    'stock_quantity': cdata['stock_quantity'],
+                    'min_stock_threshold': cdata['min_stock_threshold'],
                     'technical_spec': cdata['technical_spec'],
                 }
             )
@@ -184,6 +196,7 @@ class Command(BaseCommand):
             },
         ]
 
+        dispenser_map = {}
         for ddata in dispensers_data:
             img_rel_path = generate_dispenser_image(
                 ddata['img_file'],
@@ -191,7 +204,7 @@ class Command(BaseCommand):
                 ddata['serial_code'],
                 ddata['color']
             )
-            Movies.objects.update_or_create(
+            disp, _ = Movies.objects.update_or_create(
                 serial_code=ddata['serial_code'],
                 defaults={
                     'name': ddata['name'],
@@ -204,9 +217,90 @@ class Command(BaseCommand):
                     'image': img_rel_path,
                 }
             )
+            dispenser_map[ddata['serial_code']] = disp
+
+        # 4. Crear Órdenes de Trabajo (OT) sincronizadas con la App Móvil en Terreno
+        workorders_data = [
+            {
+                'order_code': 'OT-2026-001',
+                'name': 'Urgencia: Baja de caudal y filtro PP vencido',
+                'dispenser': dispenser_map['QR-SCL-2026-003'],
+                'visit_type': 'URGENCIA',
+                'status': 'EN_RUTA',
+                'assigned_technician': 'Matías Rodríguez',
+                'scheduled_date': today,
+                'replace_filter': True,
+                'offline_captured': True,
+                'field_notes': 'Notificación Push enviada. Reemplazar cartucho PP 5μm y validar estanqueidad en subterráneo -1.',
+            },
+            {
+                'order_code': 'OT-2026-002',
+                'name': 'Recambio preventivo lámpara UV-C y sanitización',
+                'dispenser': dispenser_map['QR-SCL-2026-002'],
+                'visit_type': 'MANTENCION',
+                'status': 'PENDIENTE',
+                'assigned_technician': 'Mario Toro',
+                'scheduled_date': today + timedelta(days=1),
+                'replace_filter': True,
+                'offline_captured': False,
+                'field_notes': 'Equipo de alto tráfico en UNAB República. Verificar horas de bulbo UV-C y limpiar boquillas.',
+            },
+            {
+                'order_code': 'OT-2026-003',
+                'name': 'Mantención preventiva cartucho GAC (Comodato #CMD-4092)',
+                'dispenser': dispenser_map['QR-SCL-2026-005'],
+                'visit_type': 'MANTENCION',
+                'status': 'PENDIENTE',
+                'assigned_technician': 'Matías Rodríguez',
+                'scheduled_date': today + timedelta(days=2),
+                'replace_filter': True,
+                'offline_captured': False,
+                'field_notes': 'Solicitar acceso por recepción Torre Financiera Las Condes Piso 14.',
+            },
+            {
+                'order_code': 'OT-2026-004',
+                'name': 'Visita de factibilidad ampliación casino piso -2',
+                'dispenser': dispenser_map['QR-SCL-2026-001'],
+                'visit_type': 'FACTIBILIDAD',
+                'status': 'EN_RUTA',
+                'assigned_technician': 'Mario Toro',
+                'scheduled_date': today,
+                'replace_filter': False,
+                'offline_captured': True,
+                'field_notes': 'Validar presión de red hídrica, distancia a enchufe 220V y capturar fotos en modo offline.',
+            },
+            {
+                'order_code': 'OT-2026-005',
+                'name': 'Auditoría sanitaria NCh 409/1 y control de membrana UF',
+                'dispenser': dispenser_map['QR-SCL-2026-004'],
+                'visit_type': 'MANTENCION',
+                'status': 'FINALIZADA',
+                'assigned_technician': 'Matías Rodríguez',
+                'scheduled_date': today - timedelta(days=5),
+                'replace_filter': False,
+                'offline_captured': False,
+                'field_notes': 'Parámetros microbiológicos aprobados. Firma digital recepcionada por jefatura clínica.',
+            },
+        ]
+
+        for odata in workorders_data:
+            WorkOrder.objects.update_or_create(
+                order_code=odata['order_code'],
+                defaults={
+                    'name': odata['name'],
+                    'dispenser': odata['dispenser'],
+                    'visit_type': odata['visit_type'],
+                    'status': odata['status'],
+                    'assigned_technician': odata['assigned_technician'],
+                    'scheduled_date': odata['scheduled_date'],
+                    'replace_filter': odata['replace_filter'],
+                    'offline_captured': odata['offline_captured'],
+                    'field_notes': odata['field_notes'],
+                }
+            )
 
         self.stdout.write(self.style.SUCCESS(
-            'Datos semilla cargados: {} categorías de filtros y {} dispensadores en comodato.'.format(
-                Categories.objects.count(), Movies.objects.count()
+            'Datos semilla cargados: {} categorías de filtros, {} dispensadores y {} órdenes de trabajo.'.format(
+                Categories.objects.count(), Movies.objects.count(), WorkOrder.objects.count()
             )
         ))

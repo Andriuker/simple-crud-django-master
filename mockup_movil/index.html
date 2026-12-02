@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AquaPurify Ops Mobile · Mockup Interactivo Navegable (APTC106 Semana 9)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <style>
+    :root {
+      --primary-dark: #004d52;
+      --primary: #006064;
+      --primary-mid: #00838f;
+      --primary-light: #00acc1;
+      --primary-soft: #e0f7fa;
+      --teal: #00796b;
+      --teal-soft: #e0f2f1;
+      --amber: #ef6c00;
+      --amber-soft: #fff3e0;
+      --red: #c62828;
+      --red-soft: #ffebee;
+      --bg-app: #f3f7f9;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #083344 0%, #0f172a 55%, #020617 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    body.clean-mode {
+      background: #eef4f7;
+      padding: 16px;
+    }
+    body.clean-mode .inspector-panel { display: none !important; }
+    body.clean-mode .stage { gap: 0; justify-content: center; }
+
+    .stage {
+      display: flex;
+      gap: 32px;
+      align-items: stretch;
+      max-width: 1180px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* ========== ANDROID DEVICE SHELL ========== */
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 812px;
+      background: #0f172a;
+      border-radius: 44px;
+      padding: 12px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.12) inset;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      flex: 1;
+      background: var(--bg-app);
+      border-radius: 34px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 36px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary-dark);
+      color: #fff;
+      position: relative;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .camera-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #020617;
+      border: 2px solid #1e293b;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-icons .material-icons-round { font-size: 15px; }
+
+    /* App Bar */
+    .app-bar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-mid));
+      color: #fff;
+      padding: 12px 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 77, 82, 0.2);
+      z-index: 15;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .app-bar-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-bar-sub {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(16, 185, 129, 0.24);
+      color: #d1fae5;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .net-pill.offline {
+      background: rgba(245, 158, 11, 0.92);
+      color: #fff;
+      border-color: #fbbf24;
+    }
+    .net-pill .material-icons-round { font-size: 14px; }
+
+    /* Offline strip */
+    .offline-strip {
+      display: none;
+      background: #f59e0b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .offline-strip.visible { display: flex; }
+
+    /* Views Container */
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+      scroll-behavior: smooth;
+    }
+    .screen-body::-webkit-scrollbar { width: 4px; }
+    .screen-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+    .view {
+      display: none;
+      padding: 14px 14px 22px;
+      animation: fadeSlide 0.2s ease-out;
+    }
+    .view.active { display: block; }
+    .view.full-bleed { padding: 0; height: 100%; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 64px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 6px 4px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+    .bottom-nav.hidden { display: none; }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+      border-radius: 12px;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .nav-item .material-icons-round {
+      font-size: 22px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      transition: all 0.15s;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active .material-icons-round {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 18px;
+      background: var(--red);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .gesture-bar {
+      height: 16px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gesture-bar.dark { background: #0f172a; }
+    .gesture-pill {
+      width: 110px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    /* ========== UI COMPONENTS ========== */
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 96, 100, 0.26);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1.5px solid var(--primary-mid);
+      background: #fff;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      width: 100%;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--red);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .chip-red { background: var(--red-soft); color: var(--red); }
+    .chip-amber { background: var(--amber-soft); color: #b45309; }
+    .chip-teal { background: var(--teal-soft); color: var(--teal); }
+    .chip-cyan { background: var(--primary-soft); color: var(--primary); }
+    .chip-slate { background: #f1f5f9; color: #475569; }
+
+    /* ========== VIEW 1: LOGIN ========== */
+    .login-hero {
+      background: linear-gradient(155deg, var(--primary-dark) 0%, var(--primary-mid) 65%, #00acc1 100%);
+      color: #fff;
+      padding: 34px 24px 44px;
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+      text-align: center;
+    }
+    .login-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .login-logo .material-icons-round { font-size: 38px; color: #fff; }
+    .login-hero h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .login-hero p { font-size: 12px; opacity: 0.9; margin-top: 4px; }
+
+    .login-card {
+      margin: -24px 18px 16px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 77, 82, 0.12);
+    }
+
+    .field-group { margin-bottom: 14px; }
+    .field-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .input-box .material-icons-round { font-size: 18px; color: var(--primary-mid); }
+    .input-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .apk-pill {
+      margin: 0 18px;
+      background: #e0f2f1;
+      border: 1px dashed var(--teal);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #004d40;
+    }
+
+    /* ========== VIEW 2: ROUTE HOME ========== */
+    .push-alert {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.28);
+    }
+    .push-alert h4 { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; }
+    .push-alert p { font-size: 11px; opacity: 0.94; line-height: 1.35; }
+
+    .mini-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mini-kpi {
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .mini-kpi strong { display: block; font-size: 19px; font-weight: 800; color: var(--primary); }
+    .mini-kpi span { font-size: 10px; font-weight: 600; color: var(--muted); }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+    }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .ot-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary-mid);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .ot-card:active { transform: scale(0.985); }
+    .ot-card.urgent { border-left-color: var(--red); }
+    .ot-card.preventive { border-left-color: var(--amber); }
+    .ot-card.factibility { border-left-color: var(--teal); }
+
+    .ot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .ot-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+    .ot-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+    }
+    .ot-meta .material-icons-round { font-size: 14px; color: var(--primary-mid); }
+    .ot-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-mid);
+    }
+
+    /* ========== VIEW 3: QR SCANNER ========== */
+    .scanner-wrap {
+      background: #0b1320;
+      color: #fff;
+      min-height: 100%;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .camera-viewport {
+      height: 280px;
+      border-radius: 22px;
+      background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .scan-box {
+      width: 175px;
+      height: 175px;
+      position: relative;
+      border: 2px solid rgba(34, 211, 238, 0.35);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scan-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #22d3ee;
+      border-style: solid;
+    }
+    .c-tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-top-left-radius: 14px; }
+    .c-tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; border-top-right-radius: 14px; }
+    .c-bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; border-bottom-left-radius: 14px; }
+    .c-br { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-bottom-right-radius: 14px; }
+
+    .scan-laser {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #22d3ee, transparent);
+      box-shadow: 0 0 12px #22d3ee;
+      animation: laserMove 2.1s infinite ease-in-out;
+    }
+    @keyframes laserMove {
+      0%, 100% { top: 18px; }
+      50% { top: 154px; }
+    }
+
+    .qr-sim-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 11px 13px;
+      color: #fff;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .qr-sim-btn:hover { background: rgba(34, 211, 238, 0.18); border-color: #22d3ee; }
+
+    /* ========== VIEW 4: DISPENSER DETAIL ========== */
+    .detail-banner {
+      background: linear-gradient(135deg, #004d52, #00838f);
+      color: #fff;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      gap: 10px;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-label { color: var(--muted); font-weight: 600; }
+    .spec-val { color: var(--ink); font-weight: 700; text-align: right; }
+
+    /* ========== VIEW 5: FORM & SIGNATURE ========== */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .seg-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .photo-slot {
+      height: 70px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+      border: 1.5px dashed var(--primary-mid);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .photo-slot.captured {
+      background: linear-gradient(135deg, #006064, #00838f);
+      border-style: solid;
+      color: #fff;
+    }
+
+    .signature-pad {
+      height: 92px;
+      border-radius: 12px;
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .signature-svg { display: none; width: 85%; height: 68px; }
+    .signature-pad.signed { border-color: var(--teal); background: #f0fdfa; }
+    .signature-pad.signed .sig-placeholder { display: none; }
+    .signature-pad.signed .signature-svg { display: block; }
+
+    /* ========== VIEW 6: OFFLINE SYNC ========== */
+    .json-box {
+      background: #0f172a;
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      line-height: 1.45;
+      padding: 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    /* ========== TOAST ========== */
+    .toast {
+      position: absolute;
+      bottom: 78px;
+      left: 16px;
+      right: 16px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ========== DESKTOP INSPECTOR PANEL ========== */
+    .inspector-panel {
+      flex: 1;
+      max-width: 580px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      padding: 26px 28px;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .inspector-panel h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .inspector-panel .lead {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .screen-jump {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #e2e8f0;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.15s;
+    }
+    .screen-jump:hover { background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.45); }
+    .screen-jump.active {
+      background: linear-gradient(135deg, rgba(0, 131, 143, 0.55), rgba(0, 172, 193, 0.35));
+      border-color: #22d3ee;
+      color: #fff;
+    }
+    .screen-jump .material-icons-round { font-size: 20px; color: #67e8f9; }
+    .screen-jump strong { display: block; font-size: 12.5px; }
+    .screen-jump span { display: block; font-size: 10.5px; color: #94a3b8; }
+    .screen-jump.active span { color: #cffafe; }
+
+    .meta-box {
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+    .meta-box h4 {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #67e8f9;
+      margin-bottom: 8px;
+    }
+    .meta-line {
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .meta-line code {
+      background: rgba(34, 211, 238, 0.16);
+      color: #a5f3fc;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+
+    .repo-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .repo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+    }
+    .repo-btn:hover { background: rgba(34, 211, 238, 0.22); }
+
+    @media (max-width: 960px) {
+      .stage { flex-direction: column; align-items: center; }
+      .inspector-panel { max-width: 460px; width: 100%; }
+    }
+    @media (max-width: 460px) {
+      body { padding: 0; background: var(--bg-app); }
+      .inspector-panel { display: none; }
+      .phone-frame { width: 100vw; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; }
+      .phone-screen { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- ========== ANDROID SMARTPHONE MOCKUP ========== -->
+    <div class="phone-column">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <!-- Android Status Bar -->
+          <div class="status-bar">
+            <span>09:42</span>
+            <div class="camera-dot"></div>
+            <div class="status-icons">
+              <span class="material-icons-round" id="sb-signal">signal_cellular_alt</span>
+              <span class="material-icons-round" id="sb-wifi">wifi</span>
+              <span class="material-icons-round">battery_charging_full</span>
+              <span>89%</span>
+            </div>
+          </div>
+
+          <!-- Dynamic App Bar (hidden on Login) -->
+          <div class="app-bar" id="app-bar" style="display:none;">
+            <div class="app-bar-left">
+              <button class="icon-btn" id="back-btn" style="display:none;" onclick="goBack()" title="Volver">
+                <span class="material-icons-round">arrow_back</span>
+              </button>
+              <div style="min-width:0;">
+                <div class="app-bar-title" id="bar-title">Ruta del Día</div>
+                <div class="app-bar-sub" id="bar-sub">Matías Rodríguez · Zona Santiago</div>
+              </div>
+            </div>
+            <button class="net-pill" id="net-pill" onclick="toggleOffline()" title="Simular pérdida de señal en subterráneo">
+              <span class="material-icons-round" id="net-icon">cloud_done</span>
+              <span id="net-label">Online</span>
+            </button>
+          </div>
+
+          <!-- Offline Warning Strip -->
+          <div class="offline-strip" id="offline-strip">
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span class="material-icons-round" style="font-size:15px;">cloud_off</span>
+              Modo Offline (SQLite Local) · Sin cobertura móvil
+            </span>
+            <span style="text-decoration:underline;cursor:pointer;" onclick="navigate('sync')">Cola (2)</span>
+          </div>
+
+          <!-- Scrollable Screen Area -->
+          <div class="screen-body" id="screen-body">
+            <!-- VIEW 1: LOGIN -->
+            <section class="view active full-bleed" id="view-login">
+              <div class="login-hero">
+                <div class="login-logo">
+                  <span class="material-icons-round">water_drop</span>
+                </div>
+                <h1>AquaPurify Ops</h1>
+                <p>App Móvil · Técnicos en Terreno (Android)</p>
+              </div>
+
+              <div class="login-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                  <strong style="font-size:15px;color:var(--primary-dark);">Ingreso de Técnico</strong>
+                  <span class="chip chip-cyan">v1.0 APK</span>
+                </div>
+
+                <div class="field-group">
+                  <label>Usuario Corporativo</label>
+                  <div class="input-box">
+                    <span class="material-icons-round">badge</span>
+                    <input type="text" value="mrodriguez" readonly />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label>Contraseña de Acceso</label>
+                  <div class="input-box">
+                    <span class="material-icons-round">lock</span>
+                    <input type="password" value="unab2026" readonly />
+                  </div>
+                </div>
+
+                <button class="btn-primary" onclick="navigate('route')">
+                  <span class="material-icons-round">login</span>
+                  Ingresar a Mi Ruta Diaria
+                </button>
+
+                <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px;">
+                  Sincronizado con Panel Web Django · Norma NCh 409/1
+                </p>
+              </div>
+
+              <div class="apk-pill">
+                <span class="material-icons-round" style="font-size:22px;color:var(--teal);">android</span>
+                <div>
+                  <strong>Distribución Directa (Fuera de Play Store)</strong><br>
+                  Paquete corporativo <code>AquaPurifyOps-v1.0.apk</code> habilitado para flota técnica interna.
+                </div>
+              </div>
+            </section>
+
+            <!-- VIEW 2: ROUTE HOME -->
+            <section class="view" id="view-route">
+              <!-- Urgent Push Alert -->
+              <div class="push-alert" onclick="openDispenser('QR-SCL-2026-003')">
+                <span class="material-icons-round" style="font-size:24px;">notifications_active</span>
+                <div>
+                  <h4>URGENCIA PUSH · Filtración Reportada</h4>
+                  <p>Centro Logístico Pudahuel (Subterráneo -1) · Serie <b>QR-SCL-2026-003</b>. Toca para abrir Hoja de Vida.</p>
+                </div>
+              </div>
+
+              <!-- Mini KPIs -->
+              <div class="mini-kpi-row">
+                <div class="mini-kpi">
+                  <strong>4</strong>
+                  <span>OTs Hoy</span>
+                </div>
+                <div class="mini-kpi">
+                  <strong style="color:var(--red);">1</strong>
+                  <span>Urgencia</span>
+                </div>
+                <div class="mini-kpi">
+                  <strong style="color:var(--amber);">2</strong>
+                  <span>Cola Offline</span>
+                </div>
+              </div>
+
+              <!-- Filter Chips -->
+              <div class="filter-row">
+                <button class="filter-pill active" onclick="filterOTs('ALL', this)">Todas (4)</button>
+                <button class="filter-pill" onclick="filterOTs('URGENCIA', this)">Urgencia (1)</button>
+                <button class="filter-pill" onclick="filterOTs('MANTENCION', this)">Preventiva (2)</button>
+                <button class="filter-pill" onclick="filterOTs('FACTIBILIDAD', this)">Factibilidad (1)</button>
+              </div>
+
+              <!-- Work Orders List -->
+              <div id="ot-list">
+                <div class="ot-card urgent" data-type="URGENCIA" onclick="openDispenser('QR-SCL-2026-003')">
+                  <div class="ot-top">
+                    <span class="chip chip-red">OT-2026-001 · URGENCIA</span>
+                    <span class="chip chip-amber">Offline -1</span>
+                  </div>
+                  <div class="ot-title">Centro Logístico Pudahuel SpA</div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">qr_code_2</span>
+                    QR-SCL-2026-003 · PureFlow Compact (PP 5μm vencido)
+                  </div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">place</span>
+                    Bodega Central Sector C · Subterráneo -1
+                  </div>
+                  <div class="ot-footer">
+                    <span>Ver Hoja de Vida y Checklist</span>
+                    <span class="material-icons-round" style="font-size:17px;">chevron_right</span>
+                  </div>
+                </div>
+
+                <div class="ot-card preventive" data-type="MANTENCION" onclick="openDispenser('QR-SCL-2026-002')">
+                  <div class="ot-top">
+                    <span class="chip chip-amber">OT-2026-002 · PREVENTIVA</span>
+                    <span class="chip chip-cyan">Quedan 20d</span>
+                  </div>
+                  <div class="ot-title">Universidad Andrés Bello · República</div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">qr_code_2</span>
+                    QR-SCL-2026-002 · AquaTouch Pedestal UV
+                  </div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">place</span>
+                    Hall Central Edificio R1, Piso 1
+                  </div>
+                  <div class="ot-footer">
+                    <span>Programar Recambio UV-C</span>
+                    <span class="material-icons-round" style="font-size:17px;">chevron_right</span>
+                  </div>
+                </div>
+
+                <div class="ot-card factibility" data-type="FACTIBILIDAD" onclick="openDispenser('QR-SCL-2026-001')">
+                  <div class="ot-top">
+                    <span class="chip chip-teal">OT-2026-004 · FACTIBILIDAD</span>
+                    <span class="chip chip-amber">Subterráneo -2</span>
+                  </div>
+                  <div class="ot-title">Clínica Santa María S.A.</div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">qr_code_2</span>
+                    QR-SCL-2026-001 · Glacier Pro Torre Inox
+                  </div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">place</span>
+                    Casino Subterráneo Piso -2 (Sin señal 4G)
+                  </div>
+                  <div class="ot-footer">
+                    <span>Abrir Checklist Factibilidad</span>
+                    <span class="material-icons-round" style="font-size:17px;">chevron_right</span>
+                  </div>
+                </div>
+
+                <div class="ot-card preventive" data-type="MANTENCION" onclick="openDispenser('QR-SCL-2026-005')">
+                  <div class="ot-top">
+                    <span class="chip chip-amber">OT-2026-003 · PREVENTIVA</span>
+                    <span class="chip chip-cyan">Quedan 22d</span>
+                  </div>
+                  <div class="ot-title">Banco Corporativo Andino</div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">qr_code_2</span>
+                    QR-SCL-2026-005 · Glacier Pro (Cartucho GAC)
+                  </div>
+                  <div class="ot-meta">
+                    <span class="material-icons-round">place</span>
+                    Torre Financiera Las Condes · Piso 14
+                  </div>
+                  <div class="ot-footer">
+                    <span>Revisar Contrato #CMD-4092</span>
+                    <span class="material-icons-round" style="font-size:17px;">chevron_right</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- VIEW 3: QR SCANNER -->
+            <section class="view full-bleed" id="view-qr">
+              <div class="scanner-wrap">
+                <div>
+                  <div class="camera-viewport">
+                    <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;">
+                      <span class="chip" style="background:rgba(0,0,0,0.55);color:#67e8f9;">CameraX · Enfoque Activo</span>
+                      <button class="icon-btn" onclick="showToast('Linterna LED alternada en cámara Android')" title="Linterna">
+                        <span class="material-icons-round" style="font-size:18px;">flashlight_on</span>
+                      </button>
+                    </div>
+                    <div class="scan-box">
+                      <span class="scan-corner c-tl"></span>
+                      <span class="scan-corner c-tr"></span>
+                      <span class="scan-corner c-bl"></span>
+                      <span class="scan-corner c-br"></span>
+                      <div class="scan-laser"></div>
+                      <span class="material-icons-round" style="font-size:66px;color:rgba(255,255,255,0.22);">qr_code_2</span>
+                    </div>
+                    <p style="font-size:11.5px;color:#cbd5e1;margin-top:14px;">Apunta al código QR adherido al dispensador</p>
+                  </div>
+
+                  <p style="font-size:11.5px;font-weight:700;color:#67e8f9;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;">
+                    Simular Escaneo de Etiqueta QR:
+                  </p>
+
+                  <button class="qr-sim-btn" onclick="openDispenser('QR-SCL-2026-003')">
+                    <div>
+                      <strong style="font-size:12.5px;display:block;">QR-SCL-2026-003 · Pudahuel SpA</strong>
+                      <span style="font-size:11px;color:#fca5a5;">Filtro PP 5μm Vencido · Urgencia</span>
+                    </div>
+                    <span class="material-icons-round" style="color:#22d3ee;">qr_code_scanner</span>
+                  </button>
+
+                  <button class="qr-sim-btn" onclick="openDispenser('QR-SCL-2026-001')">
+                    <div>
+                      <strong style="font-size:12.5px;display:block;">QR-SCL-2026-001 · Clínica Santa María</strong>
+                      <span style="font-size:11px;color:#6ee7b7;">Filtro CTO Vigente · Subterráneo -2</span>
+                    </div>
+                    <span class="material-icons-round" style="color:#22d3ee;">qr_code_scanner</span>
+                  </button>
+
+                  <button class="qr-sim-btn" onclick="openDispenser('QR-SCL-2026-002')">
+                    <div>
+                      <strong style="font-size:12.5px;display:block;">QR-SCL-2026-002 · UNAB República</strong>
+                      <span style="font-size:11px;color:#fcd34d;">Lámpara UV-C · Recambio en 20 días</span>
+                    </div>
+                    <span class="material-icons-round" style="color:#22d3ee;">qr_code_scanner</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- VIEW 4: DISPENSER DETAIL -->
+            <section class="view" id="view-detail">
+              <div class="detail-banner">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span class="chip" style="background:rgba(255,255,255,0.2);color:#fff;" id="det-serial">QR-SCL-2026-003</span>
+                  <span class="chip chip-red" id="det-health">Filtro Vencido</span>
+                </div>
+                <h3 style="font-size:16.5px;font-weight:800;margin-bottom:3px;" id="det-model">Dispensador Sobremesa PureFlow Compact</h3>
+                <p style="font-size:12px;opacity:0.9;" id="det-client">Centro Logístico Pudahuel SpA</p>
+              </div>
+
+              <div class="card">
+                <strong style="font-size:12.5px;color:var(--primary);display:block;margin-bottom:6px;">
+                  Especificaciones Sincronizadas (/api/dispensadores/)
+                </strong>
+                <div class="spec-row">
+                  <span class="spec-label">Ubicación Física</span>
+                  <span class="spec-val" id="det-location">Bodega Central · Subterráneo -1</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label">Filtro Instalado</span>
+                  <span class="spec-val" id="det-filter">Sedimentos PP 5μm</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label">Stock en Bodega</span>
+                  <span class="spec-val" id="det-stock">4 unid. (Stock Bajo)</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label">Próximo Recambio</span>
+                  <span class="spec-val" id="det-due">Vencido hace 18 días</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label">Código QR Payload</span>
+                  <span class="spec-val" style="font-family:monospace;font-size:10.5px;" id="det-qr">AQUAPURIFY|SERIE:QR-SCL-2026-003</span>
+                </div>
+              </div>
+
+              <div class="card" style="background:#f0fdfa;border-color:#99f6e4;">
+                <strong style="font-size:12px;color:var(--teal);display:flex;align-items:center;gap:5px;margin-bottom:4px;">
+                  <span class="material-icons-round" style="font-size:16px;">history</span>
+                  Historial Técnico de Terreno
+                </strong>
+                <p style="font-size:11.5px;color:#334155;line-height:1.45;" id="det-notes">
+                  Filtro PP excedió los 6 meses de vida útil sanitaria y presenta baja de caudal por saturación de sedimentos.
+                </p>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn-primary" onclick="openForm('mantencion')">
+                  <span class="material-icons-round">build_circle</span>
+                  Iniciar Formulario de Mantención / Recambio
+                </button>
+                <button class="btn-secondary" onclick="openForm('factibilidad')">
+                  <span class="material-icons-round">fact_check</span>
+                  Abrir Checklist de Factibilidad Técnica
+                </button>
+              </div>
+            </section>
+
+            <!-- VIEW 5: DYNAMIC SERVICE FORM -->
+            <section class="view" id="view-form">
+              <div class="seg-tabs">
+                <button class="seg-tab active" id="tab-mantencion" onclick="switchFormTab('mantencion')">Mantención / Recambio</button>
+                <button class="seg-tab" id="tab-factibilidad" onclick="switchFormTab('factibilidad')">Factibilidad Técnica</button>
+              </div>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:13px;color:var(--primary);" id="form-equip-title">QR-SCL-2026-003 · PureFlow</strong>
+                  <span class="chip chip-teal">Descuenta Bodega</span>
+                </div>
+
+                <!-- Mantencion checklist -->
+                <div id="checklist-mantencion">
+                  <label class="check-row"><input type="checkbox" checked> Verificar presión red hídrica (2.5 – 4.0 bar)</label>
+                  <label class="check-row"><input type="checkbox" checked> Reemplazo cartucho filtro (descuenta 1 u. bodega)</label>
+                  <label class="check-row"><input type="checkbox" checked> Sanitización de estanque y prueba NCh 409/1</label>
+                  <label class="check-row"><input type="checkbox"> Verificación de cero fugas en conectores rápidos</label>
+                </div>
+
+                <!-- Factibilidad checklist -->
+                <div id="checklist-factibilidad" style="display:none;">
+                  <label class="check-row"><input type="checkbox" checked> Punto de agua fría potable a &lt; 3 metros</label>
+                  <label class="check-row"><input type="checkbox" checked> Cañería 1/2" compatible con válvula reguladora</label>
+                  <label class="check-row"><input type="checkbox"> Enchufe 220V con tierra a menos de 1.5 metros</label>
+                  <label class="check-row"><input type="checkbox"> Espacio ventilado y nivelado para torre/sobremesa</label>
+                </div>
+              </div>
+
+              <div class="card">
+                <strong style="font-size:12.5px;color:var(--primary);display:block;margin-bottom:4px;">
+                  Evidencia Fotográfica (Cámara Nativa)
+                </strong>
+                <div class="photo-grid">
+                  <div class="photo-slot captured" onclick="showToast('Foto 1: Dispensador instalado (guardada local)')">
+                    <span class="material-icons-round">photo_camera</span>
+                    <span>Antes · OK</span>
+                  </div>
+                  <div class="photo-slot captured" onclick="showToast('Foto 2: Cartucho nuevo montado (guardada local)')">
+                    <span class="material-icons-round">verified</span>
+                    <span>Filtro · OK</span>
+                  </div>
+                  <div class="photo-slot" id="slot-extra" onclick="captureExtraPhoto()">
+                    <span class="material-icons-round">add_a_photo</span>
+                    <span>Tomar Foto</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:12.5px;color:var(--primary);">Firma Digital del Cliente (Táctil)</strong>
+                  <span style="font-size:11px;color:var(--primary-mid);font-weight:700;cursor:pointer;" onclick="toggleSignature()">Tocar para firmar</span>
+                </div>
+                <div class="signature-pad" id="signature-pad" onclick="toggleSignature()">
+                  <div class="sig-placeholder" style="text-align:center;color:var(--muted);font-size:11.5px;">
+                    <span class="material-icons-round" style="display:block;font-size:24px;color:#94a3b8;">draw</span>
+                    Toca aquí para simular firma del recepcionista
+                  </div>
+                  <svg class="signature-svg" viewBox="0 0 280 70">
+                    <path d="M22,50 C45,10 60,55 82,36 C98,22 115,52 135,34 C156,16 168,54 198,28 C215,15 235,44 256,30" fill="none" stroke="#006064" stroke-width="3.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <button class="btn-primary" onclick="saveMockReport()">
+                <span class="material-icons-round">save_alt</span>
+                Guardar Reporte y Pasar a Sincronización
+              </button>
+            </section>
+
+            <!-- VIEW 6: OFFLINE SYNC QUEUE -->
+            <section class="view" id="view-sync">
+              <div class="card" style="background:linear-gradient(135deg,#004d52,#006064);color:#fff;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <span style="font-size:11px;opacity:0.85;">Motor Offline-First (SQLite Móvil)</span>
+                    <h3 style="font-size:17px;font-weight:800;margin-top:2px;" id="sync-heading">2 Reportes Pendientes</h3>
+                  </div>
+                  <span class="material-icons-round" style="font-size:34px;opacity:0.9;">sync</span>
+                </div>
+                <p style="font-size:11.5px;opacity:0.88;margin-top:6px;">
+                  Los datos capturados en subterráneos sin señal se envían al backend Django al recuperar cobertura 4G/Wi-Fi.
+                </p>
+              </div>
+
+              <div class="card" id="queue-card-1">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <strong style="font-size:13px;">OT-2026-001 · Pudahuel SpA</strong>
+                  <span class="chip chip-amber" id="q1-badge">Pendiente SQLite</span>
+                </div>
+                <p style="font-size:11.5px;color:var(--muted);">Recambio PP 5μm + 2 fotos + Firma digital · Subterráneo -1</p>
+              </div>
+
+              <div class="card" id="queue-card-2">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <strong style="font-size:13px;">OT-2026-004 · Clínica Santa María</strong>
+                  <span class="chip chip-amber" id="q2-badge">Pendiente SQLite</span>
+                </div>
+                <p style="font-size:11.5px;color:var(--muted);">Checklist factibilidad Piso -2 + Fotos red hídrica</p>
+              </div>
+
+              <button class="btn-primary" id="sync-btn" onclick="simulateSync()" style="margin-bottom:12px;">
+                <span class="material-icons-round">cloud_upload</span>
+                Simular Sincronización REST con Servidor Django
+              </button>
+
+              <div class="card">
+                <strong style="font-size:12px;color:var(--primary);display:flex;align-items:center;gap:6px;">
+                  <span class="material-icons-round" style="font-size:16px;">data_object</span>
+                  Contrato JSON Integrado (/api/ordenes/)
+                </strong>
+                <pre class="json-box">{
+  "order_code": "OT-2026-001",
+  "serial_code": "QR-SCL-2026-003",
+  "action": "COMPLETE_REPLACE_FILTER",
+  "offline_captured": true,
+  "client_signature": "base64_ok",
+  "stock_delta": -1
+}</pre>
+              </div>
+            </section>
+
+            <!-- VIEW 7: PROFILE & APK DISTRIBUTION -->
+            <section class="view" id="view-profile">
+              <div class="card" style="text-align:center;padding:18px;">
+                <div style="width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:8px;">
+                  MR
+                </div>
+                <h3 style="font-size:16px;font-weight:800;">Matías Rodríguez Chavarría</h3>
+                <p style="font-size:12px;color:var(--muted);">Técnico Especialista en Terreno · Zona Poniente/Centro</p>
+                <div style="margin-top:8px;display:flex;justify-content:center;gap:6px;">
+                  <span class="chip chip-teal">Android 14</span>
+                  <span class="chip chip-cyan">APK Firmado v1.0</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <strong style="font-size:12.5px;color:var(--primary);display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+                  <span class="material-icons-round" style="font-size:17px;">notifications</span>
+                  Historial de Alertas Push Recibidas
+                </strong>
+                <div class="spec-row">
+                  <span class="spec-label">09:15 · Urgencia</span>
+                  <span class="spec-val" style="color:var(--red);">Pudahuel QR-SCL-2026-003</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label">08:00 · Ruta</span>
+                  <span class="spec-val">4 OTs descargadas en caché</span>
+                </div>
+                <div class="spec-row">
+                  <span class="spec-label">Ayer · Bodega</span>
+                  <span class="spec-val" style="color:var(--amber);">Stock PP 5μm bajo (4 u.)</span>
+                </div>
+              </div>
+
+              <div class="card" style="background:#f0f9ff;border-color:#bae6fd;">
+                <strong style="font-size:12.5px;color:#0369a1;display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                  <span class="material-icons-round" style="font-size:17px;">install_mobile</span>
+                  Distribución Directa Fuera de Tienda (APK)
+                </strong>
+                <p style="font-size:11.5px;color:#334155;line-height:1.45;">
+                  Paquete distribuible mediante enlace interno HTTPS / MDM corporativo (sin pasar por Google Play Store), permitiendo despliegues ágiles a los smartphones de la flota técnica.
+                </p>
+              </div>
+
+              <button class="btn-danger" onclick="navigate('login')">
+                <span class="material-icons-round">logout</span>
+                Cerrar Sesión en Dispositivo
+              </button>
+            </section>
+          </div>
+
+          <!-- Toast -->
+          <div class="toast" id="toast">
+            <span class="material-icons-round" style="font-size:18px;color:#22d3ee;">info</span>
+            <span id="toast-msg">Navegación actualizada</span>
+          </div>
+
+          <!-- Android Bottom Navigation -->
+          <nav class="bottom-nav hidden" id="bottom-nav">
+            <button class="nav-item active" data-nav="route" onclick="navigate('route')">
+              <span class="material-icons-round">route</span>
+              <span>Ruta</span>
+            </button>
+            <button class="nav-item" data-nav="qr" onclick="navigate('qr')">
+              <span class="material-icons-round">qr_code_scanner</span>
+              <span>Escanear</span>
+            </button>
+            <button class="nav-item" data-nav="sync" onclick="navigate('sync')">
+              <span class="material-icons-round">sync</span>
+              <span>Offline</span>
+              <span class="nav-badge" id="sync-badge">2</span>
+            </button>
+            <button class="nav-item" data-nav="profile" onclick="navigate('profile')">
+              <span class="material-icons-round">person</span>
+              <span>Perfil</span>
+            </button>
+          </nav>
+
+          <!-- Android Gesture Pill -->
+          <div class="gesture-bar" id="gesture-bar">
+            <div class="gesture-pill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== DESKTOP ARCHITECTURE & NAVIGATION INSPECTOR ========== -->
+    <aside class="inspector-panel">
+      <div>
+        <div class="badge-top">
+          <span class="material-icons-round" style="font-size:15px;">smartphone</span>
+          APTC106 Semana 9 · Mockup Móvil Navegable (GitHub Pages)
+        </div>
+        <h2>AquaPurify Ops Mobile</h2>
+        <p class="lead">
+          Prototipo interactivo de navegación para la aplicación móvil Android de técnicos en terreno, integrado conceptual y estructuralmente con el Panel Central Django (<code>simple-crud-django-master</code>). Navega directamente dentro del teléfono o salta a cualquier vista abajo.
+        </p>
+
+        <div class="nav-grid" id="jump-grid">
+          <button class="screen-jump active" data-jump="login" onclick="navigate('login')">
+            <span class="material-icons-round">login</span>
+            <div><strong>1. Login Técnico</strong><span>LoginActivity</span></div>
+          </button>
+          <button class="screen-jump" data-jump="route" onclick="navigate('route')">
+            <span class="material-icons-round">route</span>
+            <div><strong>2. Ruta y Push</strong><span>RouteHomeActivity</span></div>
+          </button>
+          <button class="screen-jump" data-jump="qr" onclick="navigate('qr')">
+            <span class="material-icons-round">qr_code_scanner</span>
+            <div><strong>3. Escáner QR</strong><span>QrScannerActivity</span></div>
+          </button>
+          <button class="screen-jump" data-jump="detail" onclick="openDispenser('QR-SCL-2026-003')">
+            <span class="material-icons-round">water_drop</span>
+            <div><strong>4. Hoja de Vida</strong><span>DispenserDetailActivity</span></div>
+          </button>
+          <button class="screen-jump" data-jump="form" onclick="openForm('mantencion')">
+            <span class="material-icons-round">assignment_turned_in</span>
+            <div><strong>5. Formulario + Firma</strong><span>ServiceFormActivity</span></div>
+          </button>
+          <button class="screen-jump" data-jump="sync" onclick="navigate('sync')">
+            <span class="material-icons-round">cloud_sync</span>
+            <div><strong>6. Cola Offline JSON</strong><span>OfflineSyncActivity</span></div>
+          </button>
+          <button class="screen-jump" data-jump="profile" onclick="navigate('profile')" style="grid-column: span 2;">
+            <span class="material-icons-round">install_mobile</span>
+            <div><strong>7. Perfil, Alertas Push y Distribución APK Directa</strong><span>ProfileAlertsActivity · Fuera de Google Play Store</span></div>
+          </button>
+        </div>
+
+        <div class="meta-box">
+          <h4>Ficha Técnica de la Vista Activa (Integración Móvil/Web)</h4>
+          <div class="meta-line"><strong>Componente Android:</strong> <code id="meta-activity">LoginActivity (LinearLayout / Material3)</code></div>
+          <div class="meta-line"><strong>Endpoint Django Asociado:</strong> <code id="meta-endpoint">POST / (Auth Session / Token JWT futuro)</code></div>
+          <div class="meta-line"><strong>Interacción de Navegación:</strong> <span id="meta-flow">Autentica al técnico y transiciona mediante Intent hacia la Ruta Diaria (RouteHomeActivity).</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
+          <strong>Integrantes:</strong> Matías Rodríguez Chavarría · Mario Toro Muñoz &nbsp;|&nbsp; <strong>UNAB Online</strong>
+        </div>
+        <div class="repo-links">
+          <a class="repo-btn" href="https://github.com/Andriuker/simple-crud-django-master" target="_blank" rel="noopener">
+            <span class="material-icons-round" style="font-size:17px;">code</span>
+            Repositorio Público GitHub
+          </a>
+          <button class="repo-btn" onclick="toggleOffline()">
+            <span class="material-icons-round" style="font-size:17px;">wifi_off</span>
+            Alternar Modo Offline
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const DISPENSERS = {
+      'QR-SCL-2026-003': {
+        serial: 'QR-SCL-2026-003',
+        model: 'Dispensador Sobremesa PureFlow Compact',
+        client: 'Centro Logístico Pudahuel SpA',
+        location: 'Bodega Central Sector C · Subterráneo -1',
+        filter: 'Filtro Sedimentos PP 5μm (6 meses)',
+        stock: '4 unid. (Stock Bajo)',
+        due: 'Vencido hace 18 días',
+        healthText: 'Filtro Vencido',
+        healthClass: 'chip chip-red',
+        qr: 'AQUAPURIFY|ID:3|SERIE:QR-SCL-2026-003|FILTRO:PP',
+        notes: 'Filtro PP excedió los 6 meses de vida útil sanitaria y presenta baja de caudal por saturación de sedimentos. Alerta Push despachada.'
+      },
+      'QR-SCL-2026-001': {
+        serial: 'QR-SCL-2026-001',
+        model: 'Dispensador Glacier Pro Torre Inox',
+        client: 'Clínica Santa María S.A.',
+        location: 'Casino Subterráneo Piso -2 (Sin cobertura 4G)',
+        filter: 'Carbón en Bloque CTO (6 meses)',
+        stock: '18 unid. (Stock Óptimo)',
+        due: 'Vigente · 135 días restantes',
+        healthText: 'Vigente en Norma',
+        healthClass: 'chip chip-teal',
+        qr: 'AQUAPURIFY|ID:1|SERIE:QR-SCL-2026-001|FILTRO:CTO',
+        notes: 'Presión de red hídrica 3.2 bar óptima. Enchufe a 1.2m. Operación en subterráneo requiere cola local SQLite para sincronización diferida.'
+      },
+      'QR-SCL-2026-002': {
+        serial: 'QR-SCL-2026-002',
+        model: 'Purificador AquaTouch Pedestal UV',
+        client: 'Universidad Andrés Bello · Sede República',
+        location: 'Hall Central Edificio R1, Piso 1',
+        filter: 'Lámpara Germicida UV-C 11W (12 meses)',
+        stock: '3 unid. (Stock Bajo)',
+        due: 'Recambio en 20 días',
+        healthText: 'Próximo a Recambio',
+        healthClass: 'chip chip-amber',
+        qr: 'AQUAPURIFY|ID:2|SERIE:QR-SCL-2026-002|FILTRO:UV-C',
+        notes: 'Alto flujo de usuarios (850 L/semana). Alerta preventiva activada: programar OT de recambio de bulbo UV-C y sanitización de estanque.'
+      },
+      'QR-SCL-2026-005': {
+        serial: 'QR-SCL-2026-005',
+        model: 'Dispensador Glacier Pro Torre Inox',
+        client: 'Banco Corporativo Andino',
+        location: 'Torre Financiera Las Condes · Piso 14',
+        filter: 'Carbón Activado Granular GAC (6 meses)',
+        stock: '14 unid. (Stock Óptimo)',
+        due: 'Recambio en 22 días',
+        healthText: 'Próximo a Recambio',
+        healthClass: 'chip chip-amber',
+        qr: 'AQUAPURIFY|ID:5|SERIE:QR-SCL-2026-005|FILTRO:GAC',
+        notes: 'Contrato en comodato #CMD-4092. Coordinar visita preventiva para reemplazo de cartucho GAC y descuento automático en bodega.'
+      }
+    };
+
+    const SCREEN_META = {
+      login: {
+        title: 'Acceso Técnico',
+        sub: 'AquaPurify Ops',
+        showBar: false,
+        showNav: false,
+        back: false,
+        activity: 'LoginActivity (ConstraintLayout / Material3)',
+        endpoint: 'POST / (Autenticación Coordinador/Técnico)',
+        flow: 'Valida credenciales del técnico e inicia la navegación hacia la Ruta Diaria (RouteHomeActivity).'
+      },
+      route: {
+        title: 'Ruta del Día',
+        sub: 'Matías Rodríguez · 4 OTs asignadas',
+        showBar: true,
+        showNav: true,
+        navKey: 'route',
+        back: false,
+        activity: 'RouteHomeActivity (RecyclerView + SwipeRefresh)',
+        endpoint: 'GET /api/ordenes/ (JSON Ruta y Alertas Push)',
+        flow: 'Muestra alertas Push de urgencia, filtros por tipo de visita y navega hacia la Hoja de Vida de cada equipo.'
+      },
+      qr: {
+        title: 'Escáner Código QR',
+        sub: 'CameraX · Lectura en Terreno',
+        showBar: true,
+        showNav: true,
+        navKey: 'qr',
+        back: false,
+        activity: 'QrScannerActivity (CameraX + ML Kit Barcode)',
+        endpoint: 'GET /api/dispensadores/ (Cruce por serial_code)',
+        flow: 'Decodifica el payload AQUAPURIFY|SERIE:... adherido a la máquina y abre directamente DispenserDetailActivity.'
+      },
+      detail: {
+        title: 'Hoja de Vida Equipo',
+        sub: 'Trazabilidad QR y Vigencia Sanitaria',
+        showBar: true,
+        showNav: true,
+        navKey: 'route',
+        back: true,
+        activity: 'DispenserDetailActivity (ScrollView + Cards)',
+        endpoint: 'GET /api/dispensadores/ + /peliculas/<pk>/',
+        flow: 'Despliega vigencia sanitaria, stock en bodega e historial; navega hacia los formularios dinámicos de Mantención o Factibilidad.'
+      },
+      form: {
+        title: 'Formulario en Terreno',
+        sub: 'Checklist, Fotos y Firma Digital',
+        showBar: true,
+        showNav: true,
+        navKey: 'route',
+        back: true,
+        activity: 'ServiceFormActivity (TabLayout + SignatureCanvas)',
+        endpoint: 'POST /ordenes/<pk>/finalizar/ (vía Cola Offline)',
+        flow: 'Permite alternar entre Mantención y Factibilidad, adjuntar evidencia fotográfica, capturar firma táctil y guardar en cola SQLite.'
+      },
+      sync: {
+        title: 'Sincronización Offline',
+        sub: 'Cola Local SQLite ↔ API REST Django',
+        showBar: true,
+        showNav: true,
+        navKey: 'sync',
+        back: false,
+        activity: 'OfflineSyncActivity (WorkManager + SQLite)',
+        endpoint: 'POST /api/ordenes/ & GET /api/dispensadores/',
+        flow: 'Visualiza reportes capturados en subterráneos sin cobertura y simula el envío del paquete JSON al servidor central.'
+      },
+      profile: {
+        title: 'Perfil y Distribución',
+        sub: 'Push Alerts · APK Corporativo Directo',
+        showBar: true,
+        showNav: true,
+        navKey: 'profile',
+        back: false,
+        activity: 'ProfileAlertsActivity (Settings & Push Log)',
+        endpoint: 'Distribución Directa APK (Fuera de Play Store)',
+        flow: 'Presenta historial de alertas Push, detalles de instalación directa APK (Indicador 3.2) y cierre de sesión hacia LoginActivity.'
+      }
+    };
+
+    let historyStack = ['login'];
+    let currentScreen = 'login';
+    let isOffline = false;
+    let currentDispenserKey = 'QR-SCL-2026-003';
+
+    function navigate(screen, pushHistory = true) {
+      if (!SCREEN_META[screen]) return;
+      if (pushHistory && currentScreen !== screen) {
+        historyStack.push(screen);
+      }
+      currentScreen = screen;
+
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + screen);
+      if (target) target.classList.add('active');
+
+      const meta = SCREEN_META[screen];
+      document.getElementById('app-bar').style.display = meta.showBar ? 'flex' : 'none';
+      document.getElementById('bar-title').textContent = meta.title;
+      document.getElementById('bar-sub').textContent = meta.sub;
+      document.getElementById('back-btn').style.display = meta.back ? 'flex' : 'none';
+
+      const bottomNav = document.getElementById('bottom-nav');
+      if (meta.showNav) {
+        bottomNav.classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === meta.navKey);
+        });
+      } else {
+        bottomNav.classList.add('hidden');
+      }
+
+      document.getElementById('gesture-bar').classList.toggle('dark', screen === 'qr');
+      document.getElementById('screen-body').scrollTop = 0;
+
+      // Update inspector
+      document.querySelectorAll('.screen-jump').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.jump === screen);
+      });
+      document.getElementById('meta-activity').textContent = meta.activity;
+      document.getElementById('meta-endpoint').textContent = meta.endpoint;
+      document.getElementById('meta-flow').textContent = meta.flow;
+    }
+
+    function goBack() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        navigate(historyStack[historyStack.length - 1], false);
+      } else {
+        navigate('route', false);
+      }
+    }
+
+    function openDispenser(serialKey) {
+      const d = DISPENSERS[serialKey] || DISPENSERS['QR-SCL-2026-003'];
+      currentDispenserKey = d.serial;
+      document.getElementById('det-serial').textContent = d.serial;
+      document.getElementById('det-model').textContent = d.model;
+      document.getElementById('det-client').textContent = d.client;
+      document.getElementById('det-location').textContent = d.location;
+      document.getElementById('det-filter').textContent = d.filter;
+      document.getElementById('det-stock').textContent = d.stock;
+      document.getElementById('det-due').textContent = d.due;
+      const healthEl = document.getElementById('det-health');
+      healthEl.textContent = d.healthText;
+      healthEl.className = d.healthClass;
+      document.getElementById('det-qr').textContent = d.qr;
+      document.getElementById('det-notes').textContent = d.notes;
+      document.getElementById('form-equip-title').textContent = d.serial + ' · ' + d.client.split(' ')[0];
+      navigate('detail');
+    }
+
+    function openForm(tab) {
+      switchFormTab(tab);
+      navigate('form');
+    }
+
+    function switchFormTab(tab) {
+      const isMant = tab === 'mantencion';
+      document.getElementById('tab-mantencion').classList.toggle('active', isMant);
+      document.getElementById('tab-factibilidad').classList.toggle('active', !isMant);
+      document.getElementById('checklist-mantencion').style.display = isMant ? 'block' : 'none';
+      document.getElementById('checklist-factibilidad').style.display = isMant ? 'none' : 'block';
+    }
+
+    function filterOTs(type, btn) {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#ot-list .ot-card').forEach(card => {
+        card.style.display = (type === 'ALL' || card.dataset.type === type) ? 'block' : 'none';
+      });
+    }
+
+    function toggleOffline() {
+      isOffline = !isOffline;
+      const pill = document.getElementById('net-pill');
+      const icon = document.getElementById('net-icon');
+      const label = document.getElementById('net-label');
+      const strip = document.getElementById('offline-strip');
+      pill.classList.toggle('offline', isOffline);
+      icon.textContent = isOffline ? 'cloud_off' : 'cloud_done';
+      label.textContent = isOffline ? 'Offline' : 'Online';
+      strip.classList.toggle('visible', isOffline);
+      document.getElementById('sb-wifi').textContent = isOffline ? 'wifi_off' : 'wifi';
+      showToast(isOffline ? 'Modo Offline activado: guardando en SQLite local' : 'Conexión 4G restablecida: listo para sincronizar');
+    }
+
+    function captureExtraPhoto() {
+      const slot = document.getElementById('slot-extra');
+      slot.classList.add('captured');
+      slot.innerHTML = '<span class="material-icons-round">check_circle</span><span>Sello · OK</span>';
+      showToast('Fotografía de respaldo adjuntada al reporte');
+    }
+
+    function toggleSignature() {
+      const pad = document.getElementById('signature-pad');
+      pad.classList.toggle('signed');
+      if (pad.classList.contains('signed')) {
+        showToast('Firma digital del cliente capturada en pantalla táctil');
+      }
+    }
+
+    function saveMockReport() {
+      showToast('Reporte almacenado en cola local · Navegando a Sincronización');
+      setTimeout(() => navigate('sync'), 350);
+    }
+
+    function simulateSync() {
+      if (isOffline) {
+        showToast('Sin cobertura móvil: el envío se ejecutará al recuperar señal');
+        return;
+      }
+      document.getElementById('sync-heading').textContent = '0 Reportes Pendientes · Al Día';
+      document.getElementById('q1-badge').textContent = 'Sincronizado 200 OK';
+      document.getElementById('q1-badge').className = 'chip chip-teal';
+      document.getElementById('q2-badge').textContent = 'Sincronizado 200 OK';
+      document.getElementById('q2-badge').className = 'chip chip-teal';
+      document.getElementById('sync-badge').style.display = 'none';
+      showToast('Sincronización completada con Panel Web Django (bodega actualizada)');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // URL query param support for direct deep-linking and clean screenshot capture
+    (function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('clean') === '1') {
+        document.body.classList.add('clean-mode');
+      }
+      if (params.get('offline') === '1') {
+        toggleOffline();
+      }
+      if (params.get('signed') === '1') {
+        document.getElementById('signature-pad').classList.add('signed');
+      }
+      const screen = params.get('screen');
+      if (screen && SCREEN_META[screen]) {
+        if (screen === 'detail') {
+          openDispenser(params.get('serial') || 'QR-SCL-2026-003');
+        } else if (screen === 'form') {
+          openForm(params.get('tab') || 'mantencion');
+        } else {
+          navigate(screen, false);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

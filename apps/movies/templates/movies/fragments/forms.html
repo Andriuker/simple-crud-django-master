@@ -3,25 +3,34 @@
     {% csrf_token %}
     <div class="row" style="margin-bottom: 4px;">
         {% for field in form %}
-            <div class="col s12 {% if form.fields|length > 4 and field.name != 'description' and field.name != 'image' %}m6{% endif %}" style="margin-bottom: 8px;">
-                <label class="field-label-fixed" for="{{ field.id_for_label }}">
-                    {{ field.label }}
-                </label>
-                {% if field.errors %}
-                    {{ field.errors }}
-                {% endif %}
-                {% comment %}
-                     De esta manera podemos hacer formularios reutilizables con widget_tweaks,
-                     estandarizando la presentación para todos los modelos del sistema.
-                {% endcomment %}
-                {% if field|widget_type == 'select' %}
-                    {% render_field field class+="browser-default validate" %}
-                {% elif field|widget_type == 'clearablefileinput' %}
-                    <div style="padding: 8px 12px; background: #f5f9fa; border: 1px dashed #80cbc4; border-radius: 4px;">
-                        {% render_field field class+="validate" %}
+            <div class="col s12 {% if form.fields|length > 4 and field.name != 'description' and field.name != 'field_notes' and field.name != 'image' %}m6{% endif %}" style="margin-bottom: 10px;">
+                {% if field|widget_type == 'checkboxinput' %}
+                    <div style="padding: 10px 12px; background: #f5f9fa; border: 1px solid #cfd8dc; border-radius: 4px; margin-top: 8px;">
+                        {% render_field field class+="filled-in" %}
+                        <label for="{{ field.id_for_label }}" style="color: #006064; font-weight: 600; font-size: 0.88rem;">
+                            {{ field.label }}
+                        </label>
                     </div>
                 {% else %}
-                    {% render_field field class+="validate" style="margin-bottom: 4px; height: 2.5rem;" %}
+                    <label class="field-label-fixed" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                    {% if field.errors %}
+                        {{ field.errors }}
+                    {% endif %}
+                    {% comment %}
+                         De esta manera podemos hacer formularios reutilizables con widget_tweaks,
+                         estandarizando la presentación para todos los modelos del sistema.
+                    {% endcomment %}
+                    {% if field|widget_type == 'select' %}
+                        {% render_field field class+="browser-default validate" %}
+                    {% elif field|widget_type == 'clearablefileinput' %}
+                        <div style="padding: 8px 12px; background: #f5f9fa; border: 1px dashed #80cbc4; border-radius: 4px;">
+                            {% render_field field class+="validate" %}
+                        </div>
+                    {% else %}
+                        {% render_field field class+="validate" style="margin-bottom: 4px; height: 2.5rem;" %}
+                    {% endif %}
                 {% endif %}
                 {% if field.help_text %}
                     <span class="grey-text text-darken-1" style="font-size: 0.78rem;">{{ field.help_text }}</span>

@@ -4,8 +4,8 @@ from django.db.models import Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
-from .models import Movies, Categories
-from .forms import MoviesForm, CategoryForm, LoginForm
+from .models import Movies, Categories, WorkOrder
+from .forms import MoviesForm, CategoryForm, LoginForm, WorkOrderForm
 
 
 # Create your views here.
@@ -220,13 +220,91 @@ def category_create(request):
 
 
 @login_required
+def workorder_list(request):
+    """
+    Integración de Propuesta de Mejora (Semana 8 -> Semana 9):
+    Panel central de Órdenes de Trabajo (OT) asignadas a técnicos en terreno.
+    """
+    status_filter = request.GET.get('estado', '').strip()
+    all_orders = list(WorkOrder.objects.select_related('dispenser', 'dispenser__category').all())
+
+    pending_count = sum(1 for o in all_orders if o.status in ('PENDIENTE', 'EN_RUTA'))
+    urgent_count = sum(1 for o in all_orders if o.visit_type == 'URGENCIA' and o.status != 'FINALIZADA')
+    completed_count = sum(1 for o in all_orders if o.status == 'FINALIZADA')
+
+    orders = all_orders
+    if status_filter in ('PENDIENTE', 'EN_RUTA', 'FINALIZADA'):
+        orders = [o for o in all_orders if o.status == status_filter]
+
+    return render(request, 'movies/workorders/workorder_list.html', {
+        'orders': orders,
+        'status_filter': status_filter,
+        'total_orders': len(all_orders),
+        'pending_count': pending_count,
+        'urgent_count': urgent_count,
+        'completed_count': completed_count,
+    })
+
+
+@login_required
+def workorder_create(request):
+    form = WorkOrderForm(request.POST or None)
+    if request.POST and form.is_valid():
+        order = form.save()
+        messages.success(
+            request,
+            'Orden de Trabajo "{}" creada y despachada a {}.'.format(
+                order.order_code, order.assigned_technician
+            )
+        )
+        return redirect('movies:workorder-list')
+    return render(request, 'movies/form.html', {
+        'form': form,
+        'form_title': 'Emitir Nueva Orden de Trabajo (OT) en Terreno',
+        'form_subtitle': 'Asigne la intervención técnica a un dispensador para sincronizarla con la App Móvil.',
+        'submit_label': 'Despachar Orden de Trabajo',
+        'submit_icon': 'assignment_turned_in',
+        'is_edit': False,
+    })
+
+
+@login_required
+def workorder_complete(request, pk):
+    """
+    Cierre transaccional seguro (solo POST) de una OT:
+    Actualiza la fecha de cambio de filtro del dispensador y descuenta 1 unidad en bodega.
+    """
+    order = get_object_or_404(WorkOrder.objects.select_related('dispenser', 'dispenser__category'), pk=pk)
+    if request.method == 'POST':
+        changed = order.complete_order()
+        if changed:
+            if order.replace_filter:
+                messages.success(
+                    request,
+                    'OT "{}" finalizada. Filtro renovado en {} y stock actualizado ({} unid. disponibles).'.format(
+                        order.order_code,
+                        order.dispenser.serial_code,
+                        order.dispenser.category.stock_quantity,
+                    )
+                )
+            else:
+                messages.success(
+                    request,
+                    'OT "{}" marcada como finalizada y sincronizada.'.format(order.order_code)
+                )
+        else:
+            messages.warning(request, 'La OT "{}" ya se encontraba finalizada.'.format(order.order_code))
+    return redirect('movies:workorder-list')
+
+
+@login_required
 def api_dispensers_sync(request):
     """
-    Componente de Integración Cliente-Servidor (Propuesta Semana 3):
-    Endpoint API REST que entrega el paquete JSON con el estado de los dispensadores
-    y sus códigos QR para la sincronización con la Aplicación Móvil del Técnico en Terreno.
+    Componente de Integración Cliente-Servidor (Propuesta Semana 3 / Mejora Semana 8):
+    Endpoint API REST que entrega el paquete JSON con el estado de los dispensadores,
+    stock de filtros en bodega, OTs activas y códigos QR para sincronización móvil offline.
     """
-    dispensers = Movies.objects.select_related('category').all()
+    dispensers = Movies.objects.select_related('category').prefetch_related('work_orders').all()
     payload = [
         {
             'id': d.pk,
@@ -236,16 +314,62 @@ def api_dispensers_sync(request):
             'location': d.location,
             'filter_category': d.category.name,
             'lifespan_months': d.category.minimum_age,
+            'filter_stock_available': d.category.stock_quantity,
+            'filter_stock_status': d.category.stock_status['code'],
             'last_filter_change': d.release_date.strftime('%Y-%m-%d'),
             'next_maintenance_date': d.next_maintenance_date.strftime('%Y-%m-%d'),
             'filter_health': d.filter_health['code'],
             'operational_status': d.operational_status,
+            'open_work_orders': sum(1 for o in d.work_orders.all() if o.status != 'FINALIZADA'),
             'qr_payload': d.qr_payload,
         }
         for d in dispensers
     ]
     return JsonResponse({
         'system': 'AquaPurify Ops - API de Sincronización Terreno',
+        'api_version': '2.0',
         'count': len(payload),
         'dispensers': payload,
+    })
+
+
+@login_required
+def api_workorders_sync(request):
+    """
+    Endpoint API REST de Órdenes de Trabajo (Integración Móvil/Web Semana 9):
+    Permite a la App Móvil descargar la ruta diaria del técnico en formato JSON
+    para operación offline en subterráneos y sincronización diferida.
+    """
+    orders = WorkOrder.objects.select_related('dispenser', 'dispenser__category').all()
+    payload = [
+        {
+            'id': o.pk,
+            'order_code': o.order_code,
+            'title': o.name,
+            'visit_type': o.visit_type,
+            'visit_type_label': o.get_visit_type_display(),
+            'status': o.status,
+            'assigned_technician': o.assigned_technician,
+            'scheduled_date': o.scheduled_date.strftime('%Y-%m-%d'),
+            'replace_filter': o.replace_filter,
+            'offline_captured': o.offline_captured,
+            'field_notes': o.field_notes,
+            'dispenser': {
+                'id': o.dispenser.pk,
+                'serial_code': o.dispenser.serial_code,
+                'name': o.dispenser.name,
+                'client_name': o.dispenser.client_name,
+                'location': o.dispenser.location,
+                'filter_category': o.dispenser.category.name,
+                'filter_stock': o.dispenser.category.stock_quantity,
+                'qr_payload': o.dispenser.qr_payload,
+            },
+        }
+        for o in orders
+    ]
+    return JsonResponse({
+        'system': 'AquaPurify Ops - API de Órdenes de Trabajo en Terreno',
+        'api_version': '2.0',
+        'count': len(payload),
+        'work_orders': payload,
     })

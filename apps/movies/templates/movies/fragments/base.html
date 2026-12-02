@@ -60,6 +60,7 @@
             color: white;
             box-shadow: 0 4px 12px rgba(0,0,0,0.08);
             margin-bottom: 16px;
+            min-height: 118px;
         }
         .kpi-card .kpi-title {
             font-size: 0.85rem;
@@ -148,7 +149,12 @@
                 </li>
                 <li>
                     <a href="{% url 'movies:category-list' %}">
-                        <i class="material-icons left">filter_list</i>Categorías de Filtros
+                        <i class="material-icons left">filter_list</i>Filtros y Bodega
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'movies:workorder-list' %}">
+                        <i class="material-icons left">assignment</i>Órdenes (OT)
                     </a>
                 </li>
                 <li>
@@ -169,9 +175,11 @@
             </ul>
             <ul id="nav-mobile" class="side-nav">
                 <li><a href="{% url 'movies:home' %}">Dispensadores (CRUD)</a></li>
-                <li><a href="{% url 'movies:category-list' %}">Categorías de Filtros</a></li>
+                <li><a href="{% url 'movies:category-list' %}">Filtros y Bodega</a></li>
+                <li><a href="{% url 'movies:workorder-list' %}">Órdenes de Trabajo (OT)</a></li>
                 <li><a href="{% url 'movies:movies-create' %}">Nuevo Equipo</a></li>
                 <li><a href="{% url 'movies:api-dispensers' %}">API Sincronización Móvil</a></li>
+                <li><a href="{% url 'movies:api-workorders' %}">API Órdenes de Trabajo</a></li>
                 <li><a href="{% url 'movies:log-out' %}">Cerrar Sesión</a></li>
             </ul>
             <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="material-icons">menu</i></a>
@@ -200,7 +208,7 @@
     <div class="footer-copyright">
         <div class="container" style="display: flex; justify-content: space-between; font-size: 0.82rem;">
             <span><strong>AquaPurify Ops</strong> · Panel Central de Operaciones, Trazabilidad QR y Control de Filtros</span>
-            <span>Arquitectura MVT Django · Integración Cliente-Servidor (APTC106 Semana 6)</span>
+            <span>Arquitectura MVT Django · Integración Móvil/Web (APTC106 Semana 9)</span>
         </div>
     </div>
 </footer>

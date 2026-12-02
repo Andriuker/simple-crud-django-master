@@ -47,6 +47,14 @@ class Categories(BaseName):
         default='Retención 5 micras · Norma NCh 409/1',
         verbose_name='Especificación Técnica y Norma'
     )
+    stock_quantity = models.PositiveIntegerField(
+        default=12,
+        verbose_name='Stock en Bodega (Unidades)'
+    )
+    min_stock_threshold = models.PositiveIntegerField(
+        default=5,
+        verbose_name='Stock Mínimo de Alerta'
+    )
 
     class Meta:
         verbose_name = 'Categoría de Filtro'
@@ -62,6 +70,15 @@ class Categories(BaseName):
     def active_dispensers_count(self):
         """Retorna la cantidad de dispensadores asociados a esta categoría de filtro."""
         return self.movies_set.count()
+
+    @property
+    def stock_status(self):
+        """Semáforo de control de bodega integrado desde la propuesta de mejora (Semana 8)."""
+        if self.stock_quantity == 0:
+            return {'code': 'SIN_STOCK', 'label': 'Sin Stock', 'badge_color': 'red darken-2'}
+        if self.stock_quantity <= self.min_stock_threshold:
+            return {'code': 'BAJO', 'label': 'Stock Bajo', 'badge_color': 'amber darken-3'}
+        return {'code': 'OPTIMO', 'label': 'Stock Óptimo', 'badge_color': 'teal darken-1'}
 
 
 class Movies(BaseName):
@@ -192,3 +209,109 @@ class Movies(BaseName):
             self.category.name if self.category_id else 'N/A',
             self.next_maintenance_date.strftime('%Y-%m-%d')
         )
+
+
+class WorkOrder(BaseName):
+    """
+    Integración de Propuesta de Mejora (Semana 8 -> Semana 9):
+    Módulo transaccional de Órdenes de Trabajo (OT) en Terreno.
+    Conecta el Panel Web con la App Móvil del Técnico y automatiza el recambio de filtro
+    junto con el descuento de inventario en bodega al finalizar la intervención.
+    """
+    VISIT_TYPE_CHOICES = [
+        ('MANTENCION', 'Mantención Preventiva y Recambio de Filtro'),
+        ('URGENCIA', 'Urgencia / Filtración en Terreno'),
+        ('FACTIBILIDAD', 'Visita de Factibilidad Técnica'),
+        ('INSTALACION', 'Instalación de Dispensador en Comodato'),
+    ]
+    ORDER_STATUS_CHOICES = [
+        ('PENDIENTE', 'Pendiente de Ejecución'),
+        ('EN_RUTA', 'En Ruta / Técnico Asignado'),
+        ('FINALIZADA', 'Finalizada y Sincronizada'),
+    ]
+
+    order_code = models.CharField(
+        max_length=30,
+        unique=True,
+        verbose_name='Código de Orden de Trabajo (OT)'
+    )
+    dispenser = models.ForeignKey(
+        Movies,
+        on_delete=models.CASCADE,
+        related_name='work_orders',
+        verbose_name='Dispensador Asociado (Serie QR)'
+    )
+    visit_type = models.CharField(
+        max_length=20,
+        choices=VISIT_TYPE_CHOICES,
+        default='MANTENCION',
+        verbose_name='Tipo de Visita Técnica'
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=ORDER_STATUS_CHOICES,
+        default='PENDIENTE',
+        verbose_name='Estado de la Orden'
+    )
+    assigned_technician = models.CharField(
+        max_length=120,
+        default='Matías Rodríguez',
+        verbose_name='Técnico Asignado en Terreno'
+    )
+    scheduled_date = models.DateField(
+        default=date.today,
+        verbose_name='Fecha Programada de Visita'
+    )
+    replace_filter = models.BooleanField(
+        default=True,
+        verbose_name='Incluye Recambio de Filtro (Descuenta Bodega)'
+    )
+    offline_captured = models.BooleanField(
+        default=False,
+        verbose_name='Sincronizada desde Modo Offline (Subterráneo)'
+    )
+    field_notes = models.TextField(
+        blank=True,
+        verbose_name='Observaciones de Terreno / Checklist Técnico'
+    )
+
+    class Meta:
+        verbose_name = 'Orden de Trabajo'
+        verbose_name_plural = 'Órdenes de Trabajo'
+        ordering = ['status', 'scheduled_date', '-created']
+
+    def get_complete_url(self):
+        return reverse_lazy('movies:workorder-complete', kwargs={'pk': self.pk})
+
+    @property
+    def status_badge(self):
+        if self.status == 'FINALIZADA':
+            return {'color': 'teal darken-1', 'icon': 'check_circle'}
+        if self.visit_type == 'URGENCIA':
+            return {'color': 'red darken-1', 'icon': 'priority_high'}
+        if self.status == 'EN_RUTA':
+            return {'color': 'cyan darken-3', 'icon': 'directions_car'}
+        return {'color': 'amber darken-3', 'icon': 'schedule'}
+
+    def complete_order(self):
+        """
+        Regla de negocio integrada (Semana 8):
+        Marca la OT como FINALIZADA; si incluye recambio de filtro, renueva la fecha de
+        instalación del dispensador, restablece estado OPERATIVO y descuenta 1 unidad en bodega.
+        """
+        if self.status == 'FINALIZADA':
+            return False
+        self.status = 'FINALIZADA'
+        self.save()
+
+        if self.replace_filter and self.dispenser_id:
+            dispenser = self.dispenser
+            dispenser.release_date = date.today()
+            dispenser.operational_status = 'OPERATIVO'
+            dispenser.save()
+
+            category = dispenser.category
+            if category and category.stock_quantity > 0:
+                category.stock_quantity -= 1
+                category.save()
+        return True

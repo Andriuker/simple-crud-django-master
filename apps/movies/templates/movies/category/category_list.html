@@ -28,12 +28,12 @@
                     <table class="striped highlight responsive-table">
                         <thead>
                         <tr style="border-bottom: 2px solid #b2ebf2; color: #006064;">
-                            <th width="24%">Categoría / Modelo de Filtro</th>
-                            <th width="22%">Etapa de Filtración</th>
-                            <th width="24%">Especificación y Norma</th>
+                            <th width="22%">Categoría / Modelo de Filtro</th>
+                            <th width="20%">Etapa de Filtración</th>
+                            <th width="22%">Especificación y Norma</th>
                             <th class="center-align" width="12%">Vida Útil</th>
+                            <th class="center-align" width="14%">Stock Bodega</th>
                             <th class="center-align" width="10%">Equipos</th>
-                            <th class="center-align" width="8%">Actualizado</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -58,12 +58,14 @@
                                     </span>
                                 </td>
                                 <td class="center-align">
+                                    <span class="status-chip {{ category_item.stock_status.badge_color }}">
+                                        <i class="material-icons">inventory_2</i>{{ category_item.stock_quantity }} u. · {{ category_item.stock_status.label }}
+                                    </span>
+                                </td>
+                                <td class="center-align">
                                     <span class="chip teal lighten-5 teal-text text-darken-4" style="font-weight: 700; margin: 0;">
                                         {{ category_item.active_dispensers_count }} disp.
                                     </span>
-                                </td>
-                                <td class="center-align grey-text text-darken-1" style="font-size: 0.82rem;">
-                                    {{ category_item.updated|date:"d/m/Y" }}
                                 </td>
                             </tr>
                         {% endfor %}
